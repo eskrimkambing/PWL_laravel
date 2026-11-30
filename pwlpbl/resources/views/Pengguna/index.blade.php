@@ -35,7 +35,7 @@
         <h5 class="mb-3">Admin</h5>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle" data-table-search data-search-placeholder="Cari email admin...">
                 <thead>
                     <tr>
                         <th>Email</th>
@@ -102,7 +102,7 @@
         <h5 class="mb-3">Pembeli</h5>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle" data-table-search data-search-placeholder="Cari pembeli...">
 
                 <thead>
                     <tr>

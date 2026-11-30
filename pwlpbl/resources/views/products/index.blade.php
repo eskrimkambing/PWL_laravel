@@ -36,7 +36,7 @@
 
                 <div class="table-responsive">
 
-                    <table class="table table-hover align-middle mb-0">
+                    <table class="table table-hover align-middle mb-0" data-table-search data-search-placeholder="Cari menu atau kategori...">
 
                         <thead class="table-dark">
 

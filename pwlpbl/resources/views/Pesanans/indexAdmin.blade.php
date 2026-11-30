@@ -264,7 +264,7 @@
         </div>
     </div>
 
-    {{-- FILTER: TANGGAL, PENCARIAN, DAN PENGURUTAN --}}
+    {{-- FILTER: TANGGAL, PENCARIAN, DAN PENGURUTAN (waktu masuk / ID / total, ascending atau descending) --}}
     <form action="{{ url()->current() }}" method="GET" class="filter-bar mb-4">
         <div class="row g-3 align-items-end">
 
@@ -274,10 +274,31 @@
                     required>
             </div>
 
-            <div class="col-12 col-md-6 col-xl-4">
+            <div class="col-12 col-md-6 col-xl-3">
                 <label class="form-label text-secondary small mb-1">Cari Pesanan</label>
                 <input type="search" name="q" class="form-control filter-control" value="{{ $cari }}"
                     placeholder="ID (mis. 38), nama, no. HP, atau email">
+            </div>
+
+            <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label text-secondary small mb-1">Urutkan</label>
+                <select name="urut" class="form-select filter-control" onchange="this.form.submit()">
+                    <option value="waktu" {{ $urut === 'waktu' ? 'selected' : '' }}>Waktu masuk</option>
+                    <option value="id" {{ $urut === 'id' ? 'selected' : '' }}>ID pesanan</option>
+                    <option value="total" {{ $urut === 'total' ? 'selected' : '' }}>Total harga</option>
+                </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-xl-2">
+                <label class="form-label text-secondary small mb-1">Arah</label>
+                <select name="urutan" class="form-select filter-control" onchange="this.form.submit()">
+                    <option value="desc" {{ $urutan === 'desc' ? 'selected' : '' }}>
+                        Descending (terbesar/terbaru)
+                    </option>
+                    <option value="asc" {{ $urutan === 'asc' ? 'selected' : '' }}>
+                        Ascending (terkecil/terlama)
+                    </option>
+                </select>
             </div>
 
             <div class="col-12 d-flex gap-2 flex-wrap">
@@ -285,7 +306,7 @@
                     <i class="bi bi-search"></i> Terapkan
                 </button>
 
-                @if ($cari !== '')
+                @if ($cari !== '' || $urut !== 'waktu' || $urutan !== 'desc')
                     <a href="{{ url()->current() }}?tanggal={{ $tanggal }}" class="btn btn-reset">
                         Reset
                     </a>
