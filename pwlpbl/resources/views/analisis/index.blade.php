@@ -148,7 +148,7 @@
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover table-striped align-middle">
+                <table class="table table-hover table-striped align-middle" data-table-search data-search-placeholder="Cari nama atau email pelanggan...">
 
                     <thead>
                         <tr>

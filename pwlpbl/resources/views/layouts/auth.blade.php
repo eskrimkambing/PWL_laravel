@@ -452,10 +452,6 @@
             <a href="{{ route('login') }}" class="login-link">
                 Login / Register
             </a>
-
-            <a href="{{ route('home') }}#menu" class="order-btn">
-                Order Now
-            </a>
         </div>
 
     </header>

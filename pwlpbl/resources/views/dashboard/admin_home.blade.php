@@ -148,7 +148,7 @@
                             <a href="{{ route('pembayaran.index') }}" class="btn btn-sm btn-moza">Lihat Semua</a>
                         </div>
                         <div class="table-responsive">
-                            <table class="table align-middle mb-0">
+                            <table class="table align-middle mb-0" data-table-search data-search-placeholder="Cari transaksi...">
                                 <thead>
                                     <tr>
                                         <th>Pesanan</th>

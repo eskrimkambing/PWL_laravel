@@ -48,7 +48,7 @@
             <div class="card-body">
 
                 <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle">
+                    <table class="table table-bordered table-hover align-middle" data-table-search data-search-placeholder="Cari nama, email, atau no. telepon...">
 
                         <thead class="table-dark">
                             <tr>
@@ -120,6 +120,7 @@
 
     </div>
 
+    @include('partials.table-search')
 </body>
 
 </html>
