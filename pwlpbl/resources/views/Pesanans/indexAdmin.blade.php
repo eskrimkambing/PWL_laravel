@@ -301,7 +301,7 @@
             <table class="table align-middle" id="tabelPesanan">
                 <thead>
                     <tr>
-                        <th>No.</th>
+                        
                         <th>ID Pesanan</th>
                         <th>Pembeli</th>
                         <th>Jam</th>
@@ -322,9 +322,9 @@
                             </td>
 
                             {{-- ID PESANAN --}}
-                            <td class="fw-bold">
-                                #{{ $pesanan->id_pesanan }}
-                            </td>
+                           <td class="fw-bold">
+                                #{{ $pesanan->nomor_harian }}
+                         </td>
 
                             {{-- PEMBELI --}}
                             <td>

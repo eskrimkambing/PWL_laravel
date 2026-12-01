@@ -85,18 +85,17 @@
         }
 
         /* Tulisan menu sidebar */
-        .sidebar .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 8px 12px;
-            margin-bottom: 3px;
-            border-radius: 10px;
-            color: #8B1A10 !important;
-            font-size: var(--fs-sm);
-            transition: all .2s ease;
-        }
-
+       .sidebar .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    margin-bottom: 3px;
+    border-radius: 10px;
+    color: #8B1A10 !important;
+    font-size: var(--fs-sm);
+    transition: all .2s ease;
+}
         /* Hover menu */
         .sidebar .nav-link:hover {
             background: rgba(255, 255, 255, 0.12);
@@ -612,7 +611,7 @@
                     <div>
 
                         <div class="fw-bold" style="letter-spacing:1px;">
-                            PIZZA MOZA
+                            PIZZA MOZZA
                         </div>
 
                         <small style="letter-spacing:2px; font-size: var(--fs-xs); opacity:.7;">
@@ -632,31 +631,26 @@
 
                 <a class="nav-link {{ request()->is('admin/dashboard') ? 'active' : '' }}"
                     href="{{ url('/admin/dashboard') }}">
-                    <span>🏠</span>
                     Beranda
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('products.*') ? 'active' : '' }}"
                     href="{{ route('products.index') }}">
-                    <span>🍕</span>
                     Kelola Produk
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('toppings.*') ? 'active' : '' }}"
                     href="{{ route('toppings.index') }}">
-                    <span>🧀</span>
                     Kelola Topping
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('kategoris.*') ? 'active' : '' }}"
                     href="{{ route('kategoris.index') }}">
-                    <span>📂</span>
                     Kelola Kategori
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('stoks.*') ? 'active' : '' }}"
                     href="{{ route('stoks.index') }}">
-                    <span>📦</span>
                     Kelola Stok
                 </a>
 
@@ -664,31 +658,26 @@
 
                 <a class="nav-link {{ request()->routeIs('admin.pesanans.*') ? 'active' : '' }}"
                     href="{{ route('admin.pesanans.indexAdmin') }}">
-                    <span>📋</span>
                     Kelola Pesanan
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('pembayaran.*') ? 'active' : '' }}"
                     href="{{ route('pembayaran.index') }}">
-                    <span>💳</span>
                     Kelola Transaksi
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('admin.analisis.*') ? 'active' : '' }}"
                     href="{{ route('admin.analisis.index') }}">
-                    <span></span>
                     Pelanggan Setia
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}"
                     href="{{ route('admin.laporan.index') }}">
-                    <span>📊</span>
                     Laporan Penjualan
                 </a>
 
                 <a class="nav-link {{ request()->routeIs('pengguna.*') ? 'active' : '' }}"
                     href="{{ route('pengguna.index') }}">
-                    <span>👤</span>
                     Kelola Pengguna
                 </a>
 
