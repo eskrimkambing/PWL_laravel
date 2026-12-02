@@ -322,7 +322,7 @@
             <table class="table align-middle" id="tabelPesanan">
                 <thead>
                     <tr>
-                        
+                        <th>No</th>
                         <th>ID Pesanan</th>
                         <th>Pembeli</th>
                         <th>Jam</th>
@@ -337,15 +337,15 @@
                     @forelse ($pesanans as $pesanan)
                         <tr class="baris-pesanan">
 
-                            {{-- NOMOR --}}
+                            {{-- NOMOR URUT --}}
                             <td>
                                 {{ $pesanans->firstItem() + $loop->index }}
                             </td>
 
                             {{-- ID PESANAN --}}
-                           <td class="fw-bold">
+                            <td class="fw-bold">
                                 #{{ $pesanan->nomor_harian }}
-                         </td>
+                            </td>
 
                             {{-- PEMBELI --}}
                             <td>
@@ -398,7 +398,6 @@
                                 </form>
                             </td>
 
-
                             {{-- DROPDOWN STATUS PESANAN --}}
                             <td>
                                 <form action="{{ route('admin.pesanans.update', $pesanan->id_pesanan) }}" method="POST">
@@ -443,7 +442,7 @@
                             <td class="text-end text-nowrap">
                                 <a href="{{ route('admin.pesanans.show', $pesanan->id_pesanan) }}"
                                     class="btn btn-aksi btn-aksi-detail btn-aksi-icon" title="Detail"
-                                    aria-label="Detail pesanan #{{ $pesanan->id_pesanan }}">
+                                    aria-label="Detail pesanan #{{ $pesanan->nomor_harian }}">
                                     <i class="bi bi-eye-fill"></i>
                                 </a>
                             </td>
