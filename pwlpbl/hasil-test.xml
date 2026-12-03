@@ -1,14 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <testsuites>
-  <testsuite name="C:\PWL\pwl\PWL_laravel\pwlpbl\phpunit.xml" tests="4" assertions="6" errors="0" failures="0" skipped="0" time="0.068552">
-    <testsuite name="Unit" tests="4" assertions="6" errors="0" failures="0" skipped="0" time="0.068552">
-      <testsuite name="Tests\Unit\ExampleTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.006166">
-        <testcase name="test_that_true_is_true" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\ExampleTest.php" line="12" class="Tests\Unit\ExampleTest" classname="Tests.Unit.ExampleTest" assertions="1" time="0.006166"/>
+  <testsuite name="C:\PWL\pwl\PWL_laravel\pwlpbl\phpunit.xml" tests="10" assertions="15" errors="0" failures="0" skipped="0" time="4.777112">
+    <testsuite name="Unit" tests="4" assertions="6" errors="0" failures="0" skipped="0" time="0.075282">
+      <testsuite name="Tests\Unit\ExampleTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.038950">
+        <testcase name="test_that_true_is_true" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\ExampleTest.php" line="12" class="Tests\Unit\ExampleTest" classname="Tests.Unit.ExampleTest" assertions="1" time="0.038950"/>
       </testsuite>
-      <testsuite name="Tests\Unit\IntegrasiSistemTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" tests="3" assertions="5" errors="0" failures="0" skipped="0" time="0.062385">
-        <testcase name="test_data_valid_berhasil_dikirim" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="9" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="2" time="0.055878"/>
-        <testcase name="test_data_kosong_ditolak" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="16" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="1" time="0.003305"/>
-        <testcase name="test_format_response_sesuai_kontrak" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="22" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="2" time="0.003202"/>
+      <testsuite name="Tests\Unit\IntegrasiSistemTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" tests="3" assertions="5" errors="0" failures="0" skipped="0" time="0.036332">
+        <testcase name="test_data_valid_berhasil_dikirim" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="9" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="2" time="0.030850"/>
+        <testcase name="test_data_kosong_ditolak" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="16" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="1" time="0.002838"/>
+        <testcase name="test_format_response_sesuai_kontrak" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="22" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="2" time="0.002643"/>
+      </testsuite>
+    </testsuite>
+    <testsuite name="Feature" tests="6" assertions="9" errors="0" failures="0" skipped="0" time="4.701830">
+      <testsuite name="Tests\Feature\MidtransNotificationTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" tests="6" assertions="9" errors="0" failures="0" skipped="0" time="4.701830">
+        <testcase name="test_server_key_kosong_mengembalikan_500" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" line="103" class="Tests\Feature\MidtransNotificationTest" classname="Tests.Feature.MidtransNotificationTest" assertions="2" time="0.893177">
+          <system-out>
+</system-out>
+        </testcase>
+        <testcase name="test_order_id_dengan_format_salah_ditolak_400" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" line="118" class="Tests\Feature\MidtransNotificationTest" classname="Tests.Feature.MidtransNotificationTest" assertions="2" time="0.739602">
+          <system-out>
+</system-out>
+        </testcase>
+        <testcase name="test_settlement_mengubah_status_menjadi_dibayar" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" line="130" class="Tests\Feature\MidtransNotificationTest" classname="Tests.Feature.MidtransNotificationTest" assertions="2" time="0.752318">
+          <system-out>
+</system-out>
+        </testcase>
+        <testcase name="test_pending_mengubah_status_menjadi_menunggu_pembayaran" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" line="146" class="Tests\Feature\MidtransNotificationTest" classname="Tests.Feature.MidtransNotificationTest" assertions="1" time="0.754246">
+          <system-out>
+</system-out>
+        </testcase>
+        <testcase name="test_expire_mengubah_status_menjadi_gagal" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" line="160" class="Tests\Feature\MidtransNotificationTest" classname="Tests.Feature.MidtransNotificationTest" assertions="1" time="0.771302">
+          <system-out>
+</system-out>
+        </testcase>
+        <testcase name="test_pesanan_yang_sudah_dibayar_tidak_diturunkan_statusnya" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Feature\MidtransNotificationTest.php" line="175" class="Tests\Feature\MidtransNotificationTest" classname="Tests.Feature.MidtransNotificationTest" assertions="1" time="0.791186">
+          <system-out>
+</system-out>
+        </testcase>
       </testsuite>
     </testsuite>
   </testsuite>
