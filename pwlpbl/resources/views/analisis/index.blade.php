@@ -221,9 +221,7 @@
 
                 <div class="d-flex align-items-center gap-3">
 
-                    <div class="fs-1">
-                        🏆
-                    </div>
+                    
 
                     <div>
                         <h5 class="fw-bold mb-1">
