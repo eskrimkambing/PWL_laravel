@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="C:\PWL\pwl\PWL_laravel\pwlpbl\phpunit.xml" tests="4" assertions="6" errors="0" failures="0" skipped="0" time="0.068552">
+    <testsuite name="Unit" tests="4" assertions="6" errors="0" failures="0" skipped="0" time="0.068552">
+      <testsuite name="Tests\Unit\ExampleTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\ExampleTest.php" tests="1" assertions="1" errors="0" failures="0" skipped="0" time="0.006166">
+        <testcase name="test_that_true_is_true" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\ExampleTest.php" line="12" class="Tests\Unit\ExampleTest" classname="Tests.Unit.ExampleTest" assertions="1" time="0.006166"/>
+      </testsuite>
+      <testsuite name="Tests\Unit\IntegrasiSistemTest" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" tests="3" assertions="5" errors="0" failures="0" skipped="0" time="0.062385">
+        <testcase name="test_data_valid_berhasil_dikirim" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="9" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="2" time="0.055878"/>
+        <testcase name="test_data_kosong_ditolak" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="16" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="1" time="0.003305"/>
+        <testcase name="test_format_response_sesuai_kontrak" file="C:\PWL\pwl\PWL_laravel\pwlpbl\tests\Unit\IntegrasiSistemTest.php" line="22" class="Tests\Unit\IntegrasiSistemTest" classname="Tests.Unit.IntegrasiSistemTest" assertions="2" time="0.003202"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>
