@@ -410,7 +410,7 @@
 
     <a href="{{ route('admin.analisis.index', ['bulan' => $bulan]) }}"
        class="btn btn-outline-secondary">
-        ← Kembali ke Perangkingan
+        Kembali
     </a>
 
 </div>
