@@ -8,12 +8,102 @@ use Carbon\Carbon;
 
 class AnalisisKeputusanController extends Controller
 {
-    // Bobot AHP dari file Excel
-    private $bobot = [
-        'terakhir_belanja' => 0.2605,
-        'jumlah_pesanan'   => 0.6333,
-        'total_belanja'    => 0.1062,
-    ];
+    /**
+     * Mengambil pengaturan AHP dari database.
+     */
+    private function ambilPengaturanAHP()
+    {
+        return DB::table('ahp_settings')->first()
+            ?? (object) [
+                'c1_c2' => 1 / 3,
+                'c1_c3' => 3,
+                'c2_c3' => 5,
+            ];
+    }
+
+    /**
+     * Menghitung bobot AHP berdasarkan nilai Saaty.
+     */
+    private function hitungDataAHP()
+    {
+        $setting = $this->ambilPengaturanAHP();
+
+        $x = (float) $setting->c1_c2;
+        $y = (float) $setting->c1_c3;
+        $z = (float) $setting->c2_c3;
+
+        if ($x <= 0 || $y <= 0 || $z <= 0) {
+            throw new \RuntimeException('Nilai Saaty harus lebih besar dari nol.');
+        }
+
+        $matriks = [
+            [1, $x, $y],
+            [1 / $x, 1, $z],
+            [1 / $y, 1 / $z, 1],
+        ];
+
+        $jumlahKolom = [];
+
+        for ($j = 0; $j < 3; $j++) {
+            $jumlahKolom[$j] = 0;
+
+            for ($i = 0; $i < 3; $i++) {
+                $jumlahKolom[$j] += $matriks[$i][$j];
+            }
+        }
+
+        $normalisasi = [];
+        $bobot = [];
+
+        for ($i = 0; $i < 3; $i++) {
+            for ($j = 0; $j < 3; $j++) {
+                $normalisasi[$i][$j] =
+                    $matriks[$i][$j] / $jumlahKolom[$j];
+            }
+
+            $bobot[$i] = array_sum($normalisasi[$i]) / 3;
+        }
+
+        $formatNilai = function ($value) {
+            if (abs($value - 1) < 0.000001) return '1';
+            if (abs($value - 1/3) < 0.000001) return '1/3';
+            if (abs($value - 1/5) < 0.000001) return '1/5';
+            if (abs($value - 1/7) < 0.000001) return '1/7';
+            if (abs($value - 1/9) < 0.000001) return '1/9';
+
+            if (abs($value - round($value)) < 0.000001) {
+                return (string) (int) round($value);
+            }
+
+            return rtrim(
+                rtrim(number_format($value, 4, '.', ''), '0'),
+                '.'
+            );
+        };
+
+        $teksMatriks = [];
+
+        for ($i = 0; $i < 3; $i++) {
+            for ($j = 0; $j < 3; $j++) {
+                $teksMatriks[$i][$j] =
+                    $formatNilai($matriks[$i][$j]);
+            }
+        }
+
+        return [
+            'setting' => $setting,
+            'matriks' => $matriks,
+            'teksMatriks' => $teksMatriks,
+            'jumlahKolom' => $jumlahKolom,
+            'normalisasi' => $normalisasi,
+
+            'bobot' => [
+                'terakhir_belanja' => $bobot[0],
+                'jumlah_pesanan' => $bobot[1],
+                'total_belanja' => $bobot[2],
+            ],
+        ];
+    }
 
     /**
      * Menampilkan halaman utama analisis.
@@ -50,13 +140,49 @@ class AnalisisKeputusanController extends Controller
             abort(400, 'Format bulan tidak valid.');
         }
 
+        $ahp = $this->hitungDataAHP();
         $data = $this->hitungPerangkingan($bulan);
 
         return view('analisis.detail', [
             'bulan' => $bulan,
             'ranking' => $data,
-            'bobot' => $this->bobot,
+            'bobot' => $ahp['bobot'],
+            'setting' => $ahp['setting'],
+            'matriks' => $ahp['matriks'],
+            'teksMatriks' => $ahp['teksMatriks'],
+            'jumlahKolom' => $ahp['jumlahKolom'],
+            'normalisasi' => $ahp['normalisasi'],
         ]);
+    }
+
+    /**
+     * Menyimpan nilai perbandingan Saaty.
+     */
+    public function simpanPerbandinganAHP(Request $request)
+    {
+        $validated = $request->validate([
+            'c1_c2' => ['required', 'numeric', 'gt:0', 'between:0.111111,9'],
+            'c1_c3' => ['required', 'numeric', 'gt:0', 'between:0.111111,9'],
+            'c2_c3' => ['required', 'numeric', 'gt:0', 'between:0.111111,9'],
+            'bulan' => ['nullable', 'date_format:Y-m'],
+        ]);
+
+        DB::table('ahp_settings')->updateOrInsert(
+            ['id' => 1],
+            [
+                'c1_c2' => $validated['c1_c2'],
+                'c1_c3' => $validated['c1_c3'],
+                'c2_c3' => $validated['c2_c3'],
+                'updated_at' => now(),
+                'created_at' => now(),
+            ]
+        );
+
+        return redirect()
+            ->route('admin.analisis.detail', [
+                'bulan' => $validated['bulan'] ?? now()->format('Y-m')
+            ])
+            ->with('success', 'Nilai Saaty berhasil disimpan dan perhitungan diperbarui.');
     }
 
     /**
@@ -103,7 +229,6 @@ class AnalisisKeputusanController extends Controller
                 ->startOfDay()
                 ->diffInDays($akhirPeriode->copy()->startOfDay());
 
-            // Ditambah 1 agar nilai tidak nol.
             $item->jarak_hari = $hari + 1;
         }
 
@@ -112,26 +237,29 @@ class AnalisisKeputusanController extends Controller
         $maxPesanan = $pembeli->max('jumlah_pesanan');
         $maxBelanja = $pembeli->max('total_belanja');
 
+        // Mengambil bobot AHP terbaru.
+        $bobot = $this->hitungDataAHP()['bobot'];
+
         foreach ($pembeli as $item) {
 
-            // C1: Cost (semakin sedikit hari, semakin baik).
+            // C1: Cost.
             $item->normalisasi_c1 = $minHari / $item->jarak_hari;
 
-            // C2: Benefit (semakin banyak pesanan, semakin baik).
+            // C2: Benefit.
             $item->normalisasi_c2 = $maxPesanan > 0
                 ? $item->jumlah_pesanan / $maxPesanan
                 : 0;
 
-            // C3: Benefit (semakin besar belanja, semakin baik).
+            // C3: Benefit.
             $item->normalisasi_c3 = $maxBelanja > 0
                 ? $item->total_belanja / $maxBelanja
                 : 0;
 
             // Menghitung nilai akhir SAW.
             $item->nilai_akhir =
-                ($this->bobot['terakhir_belanja'] * $item->normalisasi_c1) +
-                ($this->bobot['jumlah_pesanan'] * $item->normalisasi_c2) +
-                ($this->bobot['total_belanja'] * $item->normalisasi_c3);
+                ($bobot['terakhir_belanja'] * $item->normalisasi_c1) +
+                ($bobot['jumlah_pesanan'] * $item->normalisasi_c2) +
+                ($bobot['total_belanja'] * $item->normalisasi_c3);
         }
 
         // Urutkan dari nilai tertinggi.

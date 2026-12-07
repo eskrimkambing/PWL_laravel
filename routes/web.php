@@ -143,7 +143,7 @@ Route::middleware('role:admin')->group(function () {
 
     // PELANGGAN SETIA
 
-    Route::get('/admin/pelanggan-setia', [
+     Route::get('/admin/pelanggan-setia', [
         AnalisisKeputusanController::class,
         'index'
     ])->name('admin.analisis.index');
@@ -152,6 +152,12 @@ Route::middleware('role:admin')->group(function () {
         AnalisisKeputusanController::class,
         'detail'
     ])->name('admin.analisis.detail');
+
+    // SIMPAN PENGATURAN NILAI SAATY
+    Route::post('/admin/pelanggan-setia/simpan-saaty', [
+        AnalisisKeputusanController::class,
+        'simpanPerbandinganAHP'
+    ])->name('admin.analisis.simpan-saaty');
 
 
     // LAPORAN PENJUALAN
