@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title') - Pizza Moza</title>
+    <title>@yield('title') - Pizza Mozza</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -439,7 +439,7 @@
 
         <a href="{{ route('home') }}" class="logo">
             <span>🍕</span>
-            PIZZA MOZA
+            Pizza Mozza
         </a>
 
         <nav class="nav-menu">
@@ -473,7 +473,7 @@
         <div class="footer-container">
 
             <div class="footer-brand">
-                <h3>🍕 PIZZA MOZA</h3>
+                <h3>🍕 Pizza Mozza</h3>
                 <p>Rasa Juara, Harga Bersahabat!</p>
             </div>
 
@@ -508,7 +508,7 @@
         </div>
 
         <div class="footer-bottom">
-            © {{ date('Y') }} Pizza Moza. All Rights Reserved.
+            © {{ date('Y') }} Pizza Mozza. All Rights Reserved.
         </div>
 
     </footer>

@@ -143,7 +143,7 @@ Route::middleware('role:admin')->group(function () {
 
     // PELANGGAN SETIA
 
-     Route::get('/admin/pelanggan-setia', [
+    Route::get('/admin/pelanggan-setia', [
         AnalisisKeputusanController::class,
         'index'
     ])->name('admin.analisis.index');

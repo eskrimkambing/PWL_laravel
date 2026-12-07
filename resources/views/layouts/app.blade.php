@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Panel - Pizza Moza</title>
+    <title>Admin Panel - Pizza Mozza</title>
     <!-- Bootstrap 5 CSS CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,11 +16,11 @@
 
 <body class="bg-light">
 
-    <!-- Navbar bernuansa hitam sesuai branding Pizza Moza -->
+    <!-- Navbar bernuansa hitam sesuai branding Pizza Mozza -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm mb-4">
         <div class="container">
             <a class="navbar-brand fw-bold" href="{{ route('products.index') }}">
-                Pizza Moza
+                Pizza Mozza
             </a>
         </div>
     </nav>

@@ -73,7 +73,7 @@ class CheckoutController extends Controller
             'items.*.notes' => 'nullable|string|max:200',
 
             'nama_penerima' => 'required|string|max:100',
-            'no_telp' => 'required|string|max:20',
+            'no_telp' => ['required', 'regex:/^08[0-9]{7,12}$/'],
             'email' => 'required|email|max:100',
             'alamat' => 'required_if:jenis_pesanan,Delivery|nullable|string|max:500',
             'catatan' => 'nullable|string|max:500',
@@ -81,6 +81,8 @@ class CheckoutController extends Controller
             'metode_pembayaran' => 'required|in:Cash,Midtrans',
         ], [
             'alamat.required_if' => 'Alamat wajib diisi untuk pesanan Delivery.',
+            'no_telp.required' => 'Nomor HP wajib diisi.',
+            'no_telp.regex' => 'Nomor HP harus diawali 08, hanya berisi angka, dan 9–14 digit.',
             'items.required' => 'Keranjang pesanan masih kosong.',
             'metode_pembayaran.required' => 'Silakan pilih metode pembayaran.',
         ]);

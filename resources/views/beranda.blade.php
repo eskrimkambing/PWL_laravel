@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>Pizza Moza - Pesan Pizza Favoritmu</title>
+    <title>Pizza Mozza - Pesan Pizza Favoritmu</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1204,7 +1204,7 @@
 
         <a href="{{ route('home') }}" class="logo">
             <span>🍕</span>
-            PIZZA MOZA
+            Pizza Mozza
         </a>
 
         <nav class="nav-menu">
@@ -1314,8 +1314,8 @@
 
             <div class="slide slide-1">
                 <div class="slide-content">
-                    <span class="hero-label">🍕 SPECIAL MENU PIZZA MOZA</span>
-                    <h1>PIZZA MOZA</h1>
+                    <span class="hero-label">🍕 SPECIAL MENU Pizza Mozza</span>
+                    <h1>Pizza Mozza</h1>
                     <p>
                         Rasa juara, harga bersahabat! Nikmati pizza dengan topping pilihan
                         dan keju melimpah yang bikin ketagihan.
@@ -1448,7 +1448,7 @@
                                 <div class="product-card {{ $habis ? 'is-sold-out' : '' }}"
                                     data-id="{{ $product->id }}" data-nama="{{ $product->nama }}"
                                     data-kategori="{{ $product->kategori }}"
-                                    data-deskripsi="{{ $product->deskripsi ?? 'Produk Pizza Moza' }}"
+                                    data-deskripsi="{{ $product->deskripsi ?? 'Produk Pizza Mozza' }}"
                                     data-price="{{ (int) $product->price }}" data-image="{{ $srcFoto }}"
                                     data-sizes="{{ json_encode($product->sizes->map(fn($z) => ['id' => $z->id, 'nama' => $z->nama, 'harga' => (int) $z->harga])->values()) }}"
                                     @if ($habis) aria-disabled="true"
@@ -1473,7 +1473,7 @@
                                         </h3>
 
                                         <p class="product-description">
-                                            {{ $product->deskripsi ?? 'Produk Pizza Moza' }}
+                                            {{ $product->deskripsi ?? 'Produk Pizza Mozza' }}
                                         </p>
 
                                         @if (!empty($product->portion))
@@ -1526,11 +1526,11 @@
 
         <div class="footer-container">
 
-            <!-- BRAND PIZZA MOZA -->
+            <!-- BRAND Pizza Mozza -->
 
             <div class="footer-brand">
 
-                <h3>🍕 PIZZA MOZA</h3>
+                <h3>🍕 Pizza Mozza</h3>
 
                 <p>
                     Rasa Juara, Harga Bersahabat!
@@ -1587,7 +1587,7 @@
         <!-- COPYRIGHT -->
 
         <div class="footer-bottom">
-            © {{ date('Y') }} Pizza Moza. All Rights Reserved.
+            © {{ date('Y') }} Pizza Mozza. All Rights Reserved.
         </div>
 
     </footer>

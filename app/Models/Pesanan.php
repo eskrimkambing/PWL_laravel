@@ -26,6 +26,7 @@ class Pesanan extends Model
         'status_pembayaran',
         'metode_pembayaran',
         'dibayar_pada',
+        'alasan_batal',
     ];
 
     protected function casts(): array
@@ -52,12 +53,11 @@ class Pesanan extends Model
             'id_pesanan'
         );
     }
-     public function getNomorHarianAttribute(): int
+
+    public function getNomorHarianAttribute(): int
     {
         return static::whereDate('created_at', $this->created_at->toDateString())
             ->where('id_pesanan', '<=', $this->id_pesanan)
             ->count();
     }
 }
-
-

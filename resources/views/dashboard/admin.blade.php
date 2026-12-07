@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>@yield('title', 'Dashboard Admin') - Pizza Moza</title>
+    <title>@yield('title', 'Dashboard Admin') - Pizza Mozza</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
@@ -85,17 +85,18 @@
         }
 
         /* Tulisan menu sidebar */
-       .sidebar .nav-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 12px;
-    margin-bottom: 3px;
-    border-radius: 10px;
-    color: #8B1A10 !important;
-    font-size: var(--fs-sm);
-    transition: all .2s ease;
-}
+        .sidebar .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            margin-bottom: 3px;
+            border-radius: 10px;
+            color: #8B1A10 !important;
+            font-size: var(--fs-sm);
+            transition: all .2s ease;
+        }
+
         /* Hover menu */
         .sidebar .nav-link:hover {
             background: rgba(255, 255, 255, 0.12);

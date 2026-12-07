@@ -37,7 +37,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold mb-1">Edit Pembayaran</h2>
-            <p class="text-secondary mb-0">Ubah data pembayaran pesanan Pizza Moza</p>
+            <p class="text-secondary mb-0">Ubah data pembayaran pesanan Pizza Mozza</p>
         </div>
 
         <a href="{{ route('pembayaran.index') }}" class="btn btn-outline-secondary">Kembali</a>

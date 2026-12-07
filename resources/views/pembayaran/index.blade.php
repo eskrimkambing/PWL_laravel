@@ -129,7 +129,7 @@
         <div>
             <h2 class="fw-bold mb-1">Kelola Transaksi</h2>
             <p class="text-secondary mb-0">
-                Daftar transaksi pembayaran pesanan Pizza Moza
+                Daftar transaksi pembayaran pesanan Pizza Mozza
             </p>
         </div>
 
@@ -251,7 +251,7 @@
 
                                 {{-- ID PESANAN --}}
                                 <td>
-                                    #{{ $pembayaran->nomor_harian }}
+                                    #{{ $pembayaran->id_pesanan }}
                                 </td>
 
                                 {{-- EMAIL PELANGGAN --}}

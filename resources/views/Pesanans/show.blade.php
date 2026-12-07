@@ -253,7 +253,7 @@
             </div>
         </div>
 
-        <div class="dp-brand">Pizza Moza · {{ $labelJenis }}</div>
+        <div class="dp-brand">Pizza Mozza · {{ $labelJenis }}</div>
         <div class="dp-date">
             {{ $pesanan->created_at ? $pesanan->created_at->format('d M Y, H:i') : '-' }}
         </div>

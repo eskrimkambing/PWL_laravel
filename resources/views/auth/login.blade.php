@@ -48,7 +48,7 @@
         <h2>Welcome Back!</h2>
 
         <p class="auth-desc">
-            Login untuk mulai menikmati Pizza Moza.
+            Login untuk mulai menikmati Pizza Mozza.
         </p>
 
         @if (session('error'))

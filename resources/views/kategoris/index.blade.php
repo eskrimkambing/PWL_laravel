@@ -13,7 +13,7 @@
                 <h2 class="mb-1">Kategori Menu</h2>
 
                 <p class="text-muted mb-0">
-                    Daftar kategori produk Pizza Moza
+                    Daftar kategori produk Pizza Mozza
                 </p>
             </div>
 

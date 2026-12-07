@@ -8,7 +8,7 @@
 
         <div class="mb-4">
             <h3 class="fw-bold mb-1">Dashboard Admin</h3>
-            <p class="text-secondary mb-0">Selamat datang di halaman pengelolaan Pizza Moza.</p>
+            <p class="text-secondary mb-0">Selamat datang di halaman pengelolaan Pizza Mozza.</p>
         </div>
 
         {{-- ===== Kartu total (tetap) ===== --}}
@@ -148,7 +148,8 @@
                             <a href="{{ route('pembayaran.index') }}" class="btn btn-sm btn-moza">Lihat Semua</a>
                         </div>
                         <div class="table-responsive">
-                            <table class="table align-middle mb-0" data-table-search data-search-placeholder="Cari transaksi...">
+                            <table class="table align-middle mb-0" data-table-search
+                                data-search-placeholder="Cari transaksi...">
                                 <thead>
                                     <tr>
                                         <th>Pesanan</th>

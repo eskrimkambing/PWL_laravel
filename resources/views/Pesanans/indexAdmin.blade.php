@@ -233,7 +233,7 @@
         <div>
             <h2 class="fw-bold mb-1">Kelola Pesanan</h2>
             <p class="text-secondary mb-0">
-                Daftar pesanan Pizza Moza per hari
+                Daftar pesanan Pizza Mozza per hari
             </p>
         </div>
 

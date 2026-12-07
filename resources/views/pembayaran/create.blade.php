@@ -3,37 +3,37 @@
 @section('title', 'Tambah Pembayaran')
 
 @push('styles')
-<style>
-    .form-box {
-        max-width: 750px;
-    }
+    <style>
+        .form-box {
+            max-width: 750px;
+        }
 
-    .form-control,
-    .form-select {
-        background: var(--bs-card-bg);
-        border: 1px solid var(--bs-border-color);
-        color: var(--bs-body-color);
-    }
+        .form-control,
+        .form-select {
+            background: var(--bs-card-bg);
+            border: 1px solid var(--bs-border-color);
+            color: var(--bs-body-color);
+        }
 
-    .form-control:focus,
-    .form-select:focus {
-        background: var(--bs-card-bg);
-        color: var(--bs-body-color);
-        border-color: #6b5648;
-        box-shadow: none;
-    }
+        .form-control:focus,
+        .form-select:focus {
+            background: var(--bs-card-bg);
+            color: var(--bs-body-color);
+            border-color: #6b5648;
+            box-shadow: none;
+        }
 
-    .form-select option {
-        background: #261c17;
-        color: #f3e9e1;
-    }
+        .form-select option {
+            background: #261c17;
+            color: #f3e9e1;
+        }
 
-    .form-card {
-        border: 1px solid var(--bs-border-color);
-        border-radius: 12px;
-        background: transparent;
-    }
-</style>
+        .form-card {
+            border: 1px solid var(--bs-border-color);
+            border-radius: 12px;
+            background: transparent;
+        }
+    </style>
 @endpush
 
 @section('content')
@@ -41,7 +41,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold mb-1">Tambah Pembayaran</h2>
-            <p class="text-secondary mb-0">Tambahkan data pembayaran pesanan Pizza Moza</p>
+            <p class="text-secondary mb-0">Tambahkan data pembayaran pesanan Pizza Mozza</p>
         </div>
 
         <a href="{{ route('pembayaran.index') }}" class="btn btn-outline-secondary">Kembali</a>
@@ -78,9 +78,7 @@
                                 {{ old('pesanan_id') == $pesanan->id_pesanan ? 'selected' : '' }}>
                                 #{{ $pesanan->id_pesanan }}
                                 -
-                                {{ $pesanan->pembeli->nama
-                                    ?? $pesanan->pembeli->email
-                                    ?? 'Pembeli' }}
+                                {{ $pesanan->pembeli->nama ?? ($pesanan->pembeli->email ?? 'Pembeli') }}
                                 -
                                 Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
                             </option>

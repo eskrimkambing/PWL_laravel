@@ -14,7 +14,6 @@ class PesananController extends Controller
      */
     public function index(Request $request)
     {
-        // Pastikan hanya admin dan pembeli yang bisa mengakses.
         if (!in_array(session('role'), ['admin', 'pembeli'])) {
             abort(403);
         }
@@ -39,15 +38,12 @@ class PesananController extends Controller
             $query = Pesanan::with([
                 'pembeli',
                 'detailPesanans.product'
-            ])
-                ->where('pembeli_id', session('user_id'));
+            ])->where('pembeli_id', session('user_id'));
 
-            // Filter pesanan yang belum selesai (Pesanan Berjalan).
             if ($aktif) {
                 $query->whereNotIn('status', ['Selesai', 'Dibatalkan']);
             }
 
-            // Filter rentang tanggal pesanan dibuat.
             if ($dari) {
                 $query->whereDate('created_at', '>=', $dari);
             }
@@ -56,7 +52,6 @@ class PesananController extends Controller
                 $query->whereDate('created_at', '<=', $sampai);
             }
 
-            // Pencarian: ID pesanan, nama produk, jenis, metode pembayaran, atau status.
             if ($cari !== '') {
                 $kata = '%' . $cari . '%';
                 $idCari = ltrim($cari, '#');
@@ -78,12 +73,16 @@ class PesananController extends Controller
 
             $pesanans = $query->latest()->get();
 
-            return view('pesanans.index', compact('pesanans', 'cari', 'dari', 'sampai', 'aktif'));
+            return view('pesanans.index', compact(
+                'pesanans',
+                'cari',
+                'dari',
+                'sampai',
+                'aktif'
+            ));
         }
 
         // TAMPILAN ADMIN
-
-        // Validasi tanggal pencarian.
         $request->validate([
             'tanggal' => 'nullable|date_format:Y-m-d',
             'q' => 'nullable|string|max:100',
@@ -91,37 +90,30 @@ class PesananController extends Controller
             'urutan' => 'nullable|in:asc,desc',
         ]);
 
-        // Jika belum memilih tanggal, tampilkan pesanan hari ini.
         $tanggal = $request->input('tanggal') ?: now()->toDateString();
 
-        // Kata kunci pencarian, pengurutan, dan arah urutan.
         $cari = trim((string) $request->input('q', ''));
         $urut = $request->input('urut', 'waktu');
         $urutan = $request->input('urutan', 'desc');
 
-        // Kolom yang boleh dipakai untuk pengurutan.
         $kolomUrut = [
             'waktu' => 'created_at',
             'id' => 'id_pesanan',
             'total' => 'total_harga',
         ];
 
-        // Total seluruh pesanan.
         $totalPesanan = Pesanan::count();
 
-        // Jumlah pesanan yang masuk hari ini.
         $totalPesananHariIni = Pesanan::whereDate(
             'created_at',
             now()->toDateString()
         )->count();
 
-        // Query pesanan berdasarkan tanggal yang dipilih.
         $query = Pesanan::with([
             'pembeli',
             'detailPesanans.product'
         ])->whereDate('created_at', $tanggal);
 
-        // Pencarian: ID pesanan, nama penerima, no. HP, email, atau nama/email pembeli.
         if ($cari !== '') {
             $kataCari = '%' . $cari . '%';
             $idCari = ltrim($cari, '#');
@@ -141,23 +133,18 @@ class PesananController extends Controller
             });
         }
 
-        // Jumlah pesanan pada tanggal yang dipilih.
         $jumlahPesananTanggal = (clone $query)->count();
 
-        // Total pendapatan pada tanggal yang dipilih.
         $totalPendapatan = (clone $query)->sum('total_harga');
 
-        // Pengurutan sesuai pilihan (default: waktu, terbaru di atas).
         $kolom = $kolomUrut[$urut] ?? 'created_at';
 
-        // Tampilkan pesanan dengan pagination 10 data per halaman.
         $pesanans = $query
             ->orderBy($kolom, $urutan)
             ->orderBy('id_pesanan', $urutan)
             ->paginate(10)
             ->withQueryString();
 
-        // Kirim data ke halaman Kelola Pesanan admin.
         return view('pesanans.indexAdmin', compact(
             'pesanans',
             'tanggal',
@@ -181,19 +168,15 @@ class PesananController extends Controller
             'detailPesanans.product'
         ])->findOrFail($id);
 
-        // Pembeli hanya boleh melihat pesanan miliknya.
         if (session('role') === 'pembeli') {
-
             abort_unless(
                 (int) $pesanan->pembeli_id === (int) session('user_id'),
                 403
             );
         } elseif (session('role') !== 'admin') {
-
             abort(403);
         }
 
-        // Pisahkan tampilan admin dan pembeli.
         if (session('role') === 'admin') {
             return view('pesanans.showAdmin', compact('pesanan'));
         }
@@ -206,7 +189,6 @@ class PesananController extends Controller
      */
     public function bayar($id)
     {
-        // Hanya pembeli yang boleh melakukan pembayaran.
         abort_unless(session('role') === 'pembeli', 403);
 
         $pesanan = Pesanan::with([
@@ -214,13 +196,11 @@ class PesananController extends Controller
             'detailPesanans.product'
         ])->findOrFail($id);
 
-        // Pastikan pesanan milik pembeli yang login.
         abort_unless(
             (int) $pesanan->pembeli_id === (int) session('user_id'),
             403
         );
 
-        // Periksa status pembayaran.
         if ($pesanan->status_pembayaran === 'Dibayar') {
             return back()->with(
                 'error',
@@ -228,7 +208,6 @@ class PesananController extends Controller
             );
         }
 
-        // Periksa detail pesanan.
         if ($pesanan->detailPesanans->isEmpty()) {
             return back()->with(
                 'error',
@@ -238,7 +217,6 @@ class PesananController extends Controller
 
         $pembeli = $pesanan->pembeli;
 
-        // Periksa konfigurasi Midtrans.
         if (!config('services.midtrans.server_key')) {
             return back()->with(
                 'error',
@@ -246,7 +224,6 @@ class PesananController extends Controller
             );
         }
 
-        // Konfigurasi Midtrans.
         Config::$serverKey = config('services.midtrans.server_key');
 
         Config::$isProduction = (bool) config(
@@ -257,7 +234,6 @@ class PesananController extends Controller
         Config::$isSanitized = true;
         Config::$is3ds = true;
 
-        // Siapkan daftar produk untuk pembayaran.
         $items = [];
 
         foreach ($pesanan->detailPesanans as $detail) {
@@ -281,7 +257,6 @@ class PesananController extends Controller
             ];
         }
 
-        // Data pelanggan.
         $customerDetails = array_filter([
             'first_name' => $pesanan->nama_penerima
                 ?: ($pembeli->nama ?? null)
@@ -293,7 +268,6 @@ class PesananController extends Controller
                 ?: ($pembeli->no_telp ?? null),
         ]);
 
-        // Data transaksi Midtrans.
         $params = [
             'transaction_details' => [
                 'order_id' => 'PZ-' . $pesanan->id_pesanan,
@@ -306,11 +280,8 @@ class PesananController extends Controller
         ];
 
         try {
-
-            // Buat token pembayaran.
             $token = Snap::getSnapToken($params);
 
-            // Simpan token ke database.
             $pesanan->update([
                 'snap_token' => $token,
             ]);
@@ -328,6 +299,44 @@ class PesananController extends Controller
                 'Pembayaran gagal dibuat. Periksa konfigurasi Midtrans dan log Laravel.'
             );
         }
+    }
+
+    /**
+     * Membatalkan pesanan oleh pembeli yang memilikinya.
+     */
+    public function batalkan(Request $request, $id)
+    {
+        abort_unless(session('role') === 'pembeli', 403);
+
+        $request->validate([
+            'alasan_batal' => [
+                'required',
+                'in:Salah memilih menu atau ukuran,Ingin mengubah isi pesanan,Salah mengisi data atau alamat,Pesanan terlalu lama,Berubah pikiran,Lainnya',
+            ],
+        ], [
+            'alasan_batal.required' => 'Pilih alasan pembatalan terlebih dahulu.',
+            'alasan_batal.in' => 'Alasan pembatalan tidak valid.',
+        ]);
+
+        $pesanan = Pesanan::where('id_pesanan', $id)
+            ->where('pembeli_id', session('user_id'))
+            ->firstOrFail();
+
+        if (in_array($pesanan->status, ['Selesai', 'Dibatalkan'], true)) {
+            return back()->with(
+                'error',
+                'Pesanan ini tidak dapat dibatalkan lagi.'
+            );
+        }
+
+        $pesanan->update([
+            'status' => 'Dibatalkan',
+            'alasan_batal' => $request->input('alasan_batal'),
+        ]);
+
+        return redirect()
+            ->route('pesanans.show', $pesanan->id_pesanan)
+            ->with('success', 'Pesanan berhasil dibatalkan.');
     }
 
     /**
@@ -380,9 +389,6 @@ class PesananController extends Controller
 
         $pesanan = Pesanan::findOrFail($id);
 
-        // Kelola Transaksi membaca tanggal dari kolom dibayar_pada, jadi kolom ini
-        // harus ikut terisi saat admin menandai "Dibayar" (dan dikosongkan kembali
-        // kalau statusnya diubah menjadi bukan "Dibayar").
         $pesanan->update([
             'status_pembayaran' => $request->status_pembayaran,
             'dibayar_pada' => $request->status_pembayaran === 'Dibayar'

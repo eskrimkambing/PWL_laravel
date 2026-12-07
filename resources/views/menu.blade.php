@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu - Pizza Moza</title>
+    <title>Menu - Pizza Mozza</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -342,7 +342,7 @@
     </nav>
 
     <header class="page-header">
-        <h1>Menu Pizza Moza</h1>
+        <h1>Menu Pizza Mozza</h1>
         <p>Pilih pizza favoritmu dan nikmati kelezatannya.</p>
     </header>
 
@@ -460,10 +460,10 @@
     </div>
 
     <footer>
-        <h3>PIZZA MOZA</h3>
+        <h3>Pizza Mozza</h3>
         <p>Pizza Lezat, Momen Lebih Nikmat.</p>
         <p style="margin-top:10px;">
-            &copy; {{ date('Y') }} Pizza Moza. All Rights Reserved.
+            &copy; {{ date('Y') }} Pizza Mozza. All Rights Reserved.
         </p>
     </footer>
 

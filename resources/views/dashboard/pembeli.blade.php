@@ -140,7 +140,7 @@
                         <small class="text-secondary">{{ $product->kategori }}</small>
                         <div class="fs-5 fw-bold mb-1 {{ $habis ? 'sold-dim' : '' }}">{{ $product->nama }}</div>
                         <div class="product-description text-secondary mb-3">
-                            {{ $product->deskripsi ?? 'Produk Pizza Moza' }}
+                            {{ $product->deskripsi ?? 'Produk Pizza Mozza' }}
                         </div>
 
                         @if (!empty($product->portion))

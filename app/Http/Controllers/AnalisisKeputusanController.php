@@ -66,10 +66,10 @@ class AnalisisKeputusanController extends Controller
 
         $formatNilai = function ($value) {
             if (abs($value - 1) < 0.000001) return '1';
-            if (abs($value - 1/3) < 0.000001) return '1/3';
-            if (abs($value - 1/5) < 0.000001) return '1/5';
-            if (abs($value - 1/7) < 0.000001) return '1/7';
-            if (abs($value - 1/9) < 0.000001) return '1/9';
+            if (abs($value - 1 / 3) < 0.000001) return '1/3';
+            if (abs($value - 1 / 5) < 0.000001) return '1/5';
+            if (abs($value - 1 / 7) < 0.000001) return '1/7';
+            if (abs($value - 1 / 9) < 0.000001) return '1/9';
 
             if (abs($value - round($value)) < 0.000001) {
                 return (string) (int) round($value);
@@ -211,11 +211,12 @@ class AnalisisKeputusanController extends Controller
                 'p.id_pembeli',
                 'p.nama',
                 'p.email',
+                'p.no_telp',
                 DB::raw('COUNT(*) as jumlah_pesanan'),
                 DB::raw('SUM(ps.total_harga) as total_belanja'),
                 DB::raw('MAX(ps.dibayar_pada) as terakhir_belanja')
             )
-            ->groupBy('p.id_pembeli', 'p.nama', 'p.email')
+            ->groupBy('p.id_pembeli', 'p.nama', 'p.email', 'p.no_telp')
             ->get();
 
         // Belum ada transaksi dibayar pada periode ini.

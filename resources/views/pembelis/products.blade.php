@@ -41,7 +41,7 @@
     @endphp
 
     <div class="mb-4">
-        <h2 class="fw-bold mb-1">Produk Pizza Moza</h2>
+        <h2 class="fw-bold mb-1">Produk Pizza Mozza</h2>
         <p class="text-secondary mb-0">Pilih produk yang ingin kamu pesan.</p>
     </div>
 
@@ -89,7 +89,7 @@
                         <small class="text-secondary mb-2">{{ $product->kategori }}</small>
 
                         <div class="product-description text-secondary">
-                            {{ $product->deskripsi ?? 'Produk Pizza Moza' }}
+                            {{ $product->deskripsi ?? 'Produk Pizza Mozza' }}
                         </div>
 
                         <div class="d-flex justify-content-between align-items-center mt-auto pt-3">

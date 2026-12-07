@@ -451,7 +451,7 @@
                         </label>
 
                         @foreach ([
-            'Makan di tempat' => 'Dinikmati langsung di Pizza Moza.',
+            'Makan di tempat' => 'Dinikmati langsung di Pizza Mozza.',
             'Dibungkus' => 'Ambil sendiri di outlet.',
             'Delivery' => 'Pesanan diantar ke alamat kamu.',
         ] as $value => $description)
@@ -520,9 +520,16 @@
                                         🇮🇩 +62
                                     </span>
 
-                                    <input type="tel" id="telp_input" inputmode="numeric" value="{{ $telpTampil }}"
+                                    <input type="tel" id="telp_input" inputmode="numeric" maxlength="13"
+                                        pattern="8[0-9]{7,12}" autocomplete="tel-national"
+                                        title="Contoh: 81234567890 (tanpa 0 atau +62 di depan)" value="{{ $telpTampil }}"
                                         placeholder="81212345678" required>
                                 </div>
+
+                                <small id="telp_error" class="text-danger d-block mt-1"
+                                    style="{{ $errors->has('no_telp') ? '' : 'display:none;' }}">
+                                    {{ $errors->first('no_telp') ?: 'Nomor HP harus diawali 8, hanya angka, 8–13 digit. Contoh: 81234567890' }}
+                                </small>
                             </div>
 
                             <div class="col-12">
@@ -927,6 +934,19 @@
                 const telpInput = document.getElementById('telp_input');
                 const telpHidden = document.getElementById('no_telp');
 
+                // Aturan nomor HP: 08 + 7 sampai 12 angka (setelah +62 harus diawali 8).
+                const REGEX_TELP = /^08[0-9]{7,12}$/;
+                const telpError = document.getElementById('telp_error');
+
+                function telpValid() {
+                    return REGEX_TELP.test(telpHidden.value);
+                }
+
+                function tampilkanErrorTelp(tampil) {
+                    telpError.style.display = tampil ? 'block' : 'none';
+                    telpInput.classList.toggle('is-invalid', tampil);
+                }
+
                 function syncKontak() {
 
                     namaHidden.value = (
@@ -934,15 +954,30 @@
                         namaBelakang.value.trim()
                     ).trim();
 
+                    // Hanya angka, tanpa 0 / 62 di depan, maksimal 13 digit.
                     const digits = telpInput.value
                         .replace(/\D/g, '')
-                        .replace(/^(62|0)/, '');
+                        .replace(/^(62|0)/, '')
+                        .slice(0, 13);
+
+                    if (telpInput.value !== digits) telpInput.value = digits;
 
                     telpHidden.value = digits ? '0' + digits : '';
                 }
 
-                [namaDepan, namaBelakang, telpInput].forEach(el => {
+                [namaDepan, namaBelakang].forEach(el => {
                     el.addEventListener('input', syncKontak);
+                });
+
+                telpInput.addEventListener('input', function() {
+                    syncKontak();
+                    // Sembunyikan pesan error begitu nomor sudah benar.
+                    if (telpValid()) tampilkanErrorTelp(false);
+                });
+
+                // Tampilkan error saat kolom ditinggalkan dalam keadaan salah.
+                telpInput.addEventListener('blur', function() {
+                    tampilkanErrorTelp(telpInput.value !== '' && !telpValid());
                 });
 
                 // Tampilkan alamat jika memilih Delivery.
@@ -977,6 +1012,13 @@
                     if (!namaHidden.value.trim() || !telpHidden.value.trim()) {
                         e.preventDefault();
                         alert('Lengkapi nama dan nomor HP terlebih dahulu.');
+                        return;
+                    }
+
+                    if (!telpValid()) {
+                        e.preventDefault();
+                        tampilkanErrorTelp(true);
+                        telpInput.focus();
                         return;
                     }
 

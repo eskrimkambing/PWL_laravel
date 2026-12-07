@@ -13,11 +13,11 @@
 
                 <div>
                     <h5 class="mb-1 fw-bold">
-                        Katalog Produk Pizza Moza
+                        Katalog Produk Pizza Mozza
                     </h5>
 
                     <small class="text-muted">
-                        Daftar menu produk Pizza Moza
+                        Daftar menu produk Pizza Mozza
                     </small>
                 </div>
 
@@ -36,7 +36,8 @@
 
                 <div class="table-responsive">
 
-                    <table class="table table-hover align-middle mb-0" data-table-search data-search-placeholder="Cari menu atau kategori...">
+                    <table class="table table-hover align-middle mb-0" data-table-search
+                        data-search-placeholder="Cari menu atau kategori...">
 
                         <thead class="table-dark">
 

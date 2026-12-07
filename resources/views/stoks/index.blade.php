@@ -106,7 +106,7 @@
                     </h5>
 
                     <small class="text-muted">
-                        Tambah stok harian untuk setiap produk Pizza Moza
+                        Tambah stok harian untuk setiap produk Pizza Mozza
                     </small>
                 </div>
 

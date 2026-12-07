@@ -81,7 +81,7 @@ class LaporanPenjualanController extends Controller
 
             $xlsx = (new SimpleXlsx('Laporan Produk'))
                 ->lebarKolom([8, 40, 22, 24])
-                ->judul('Laporan Penjualan Per Produk - Pizza Moza')
+                ->judul('Laporan Penjualan Per Produk - Pizza Mozza')
                 ->catatan('Periode: ' . $periode)
                 ->kosong()
                 ->baris(['No', 'Produk', 'Total Produk Dipesan', 'Total Pendapatan (Rp)'], 'header');
@@ -103,7 +103,7 @@ class LaporanPenjualanController extends Controller
 
         $xlsx = (new SimpleXlsx('Laporan Pesanan'))
             ->lebarKolom([8, 12, 28, 40, 18, 22])
-            ->judul('Laporan Penjualan Per Pesanan - Pizza Moza')
+            ->judul('Laporan Penjualan Per Pesanan - Pizza Mozza')
             ->catatan('Periode: ' . $periode)
             ->kosong()
             ->baris(['No', 'ID Pesanan', 'Nama Pembeli', 'Produk yang Dibeli', 'Jumlah per Produk', 'Total Harga Pesanan (Rp)'], 'header');
@@ -162,7 +162,7 @@ class LaporanPenjualanController extends Controller
 
     private function footerPdf(): string
     {
-        return 'Pizza Moza - dicetak ' . Carbon::now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB';
+        return 'Pizza Mozza - dicetak ' . Carbon::now('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB';
     }
 
     private function pdfPesanan($pesanans, string $periode): string

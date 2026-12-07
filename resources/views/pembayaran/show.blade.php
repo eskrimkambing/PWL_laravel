@@ -37,7 +37,7 @@
 
         .table {
             --bs-table-bg: transparent;
-            --bs-table-color: #3b1d12;
+            --bs-table-color: #f3e9e1;
         }
 
         .table th,
@@ -68,7 +68,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="fw-bold mb-1">Detail Pembayaran</h2>
-            <p class="text-secondary mb-0">Informasi pembayaran pesanan Pizza Moza</p>
+            <p class="text-secondary mb-0">Informasi pembayaran pesanan Pizza Mozza</p>
         </div>
 
         <div class="d-flex gap-2">
@@ -183,7 +183,7 @@
                             <tr>
                                 <td>{{ $loop->iteration }}</td>
                                 <td>
-                                    {{ $detail->product->nama ?? ($detail->product->name ?? ($detail->product->nama_produk ?? '-')) }}
+                                    {{ $detail->product->name ?? ($detail->product->nama_produk ?? '-') }}
                                 </td>
                                 <td>Rp {{ number_format($detail->harga, 0, ',', '.') }}</td>
                                 <td>{{ $detail->jumlah }}</td>
