@@ -15,7 +15,6 @@ class CheckoutController extends Controller
 {
     /**
      * Mengambil data pembeli yang sedang login.
-     * Route checkout sudah dilindungi middleware role:pembeli.
      */
     private function pembeliLogin(): ?Pembeli
     {
@@ -32,7 +31,9 @@ class CheckoutController extends Controller
         return Pembeli::find(session('user_id'));
     }
 
-    /** Menampilkan halaman checkout (khusus pembeli yang sudah login). */
+    /**
+     * Menampilkan halaman checkout.
+     */
     public function index()
     {
         $products = Product::with('sizes')
@@ -40,6 +41,7 @@ class CheckoutController extends Controller
             ->get();
 
         $toppings = Topping::orderBy('nama')->get();
+
         $pembeli = $this->pembeliLogin();
 
         return view('checkout.index', compact(
@@ -49,7 +51,9 @@ class CheckoutController extends Controller
         ));
     }
 
-    /** Menyimpan pesanan, mengurangi stok, dan memproses pembayaran. */
+    /**
+     * Menyimpan pesanan dan memproses pembayaran.
+     */
     public function store(Request $request)
     {
         $pembeli = $this->pembeliLogin();
@@ -59,8 +63,10 @@ class CheckoutController extends Controller
                 ->with('error', 'Silakan login terlebih dahulu untuk memesan.');
         }
 
-        // Email selalu memakai email akun yang sedang login.
-        $request->merge(['email' => $pembeli->email]);
+        // Email menggunakan email akun pembeli.
+        $request->merge([
+            'email' => $pembeli->email
+        ]);
 
         $validated = $request->validate([
             'items' => 'required|array|min:1',
@@ -75,32 +81,42 @@ class CheckoutController extends Controller
             'nama_penerima' => 'required|string|max:100',
             'no_telp' => ['required', 'regex:/^08[0-9]{7,12}$/'],
             'email' => 'required|email|max:100',
+
             'alamat' => 'required_if:jenis_pesanan,Delivery|nullable|string|max:500',
             'catatan' => 'nullable|string|max:500',
+
             'jenis_pesanan' => 'required|in:Makan di tempat,Dibungkus,Delivery',
+
             'metode_pembayaran' => 'required|in:Cash,Midtrans',
+
         ], [
             'alamat.required_if' => 'Alamat wajib diisi untuk pesanan Delivery.',
-            'no_telp.required' => 'Nomor HP wajib diisi.',
-            'no_telp.regex' => 'Nomor HP harus diawali 08, hanya berisi angka, dan 9–14 digit.',
+            'no_telp.regex' => 'Nomor HP harus diawali 08 dan berisi 9–14 digit.',
             'items.required' => 'Keranjang pesanan masih kosong.',
             'metode_pembayaran.required' => 'Silakan pilih metode pembayaran.',
         ]);
 
-        // Pesanan, detail, dan pengurangan stok diproses dalam satu transaksi.
+        /*
+        |--------------------------------------------------------------------------
+        | TRANSAKSI DATABASE
+        |--------------------------------------------------------------------------
+        */
+
         $pesanan = DB::transaction(function () use ($validated, $pembeli) {
-            // Hitung kebutuhan stok total per produk.
+
+            // Menghitung kebutuhan stok.
             $kebutuhan = [];
 
             foreach ($validated['items'] as $item) {
                 $idProduk = (int) $item['product_id'];
-                $kebutuhan[$idProduk] = ($kebutuhan[$idProduk] ?? 0)
-                    + (int) $item['qty'];
+
+                $kebutuhan[$idProduk] =
+                    ($kebutuhan[$idProduk] ?? 0) + (int) $item['qty'];
             }
 
             ksort($kebutuhan);
 
-            // Kunci produk agar pesanan bersamaan tidak memakai stok yang sama.
+            // Mengunci produk.
             $produkTerkunci = Product::with('sizes')
                 ->whereIn('id', array_keys($kebutuhan))
                 ->orderBy('id')
@@ -108,7 +124,7 @@ class CheckoutController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            // Ambil dan kunci topping yang dipilih.
+            // Mengambil topping.
             $idToppingSemua = collect($validated['items'])
                 ->flatMap(fn($item) => $item['toppings'] ?? [])
                 ->map(fn($id) => (int) $id)
@@ -120,7 +136,12 @@ class CheckoutController extends Controller
                 ->get()
                 ->keyBy('id');
 
-            // Periksa ketersediaan stok sebelum membuat pesanan.
+            /*
+            |--------------------------------------------------------------------------
+            | CEK STOK
+            |--------------------------------------------------------------------------
+            */
+
             $pesanError = [];
 
             foreach ($kebutuhan as $idProduk => $jumlahDipesan) {
@@ -134,16 +155,19 @@ class CheckoutController extends Controller
 
                 $stokTersisa = max(
                     0,
-                    (int) Stok::where('product_id', $idProduk)->sum('jumlah_stok')
+                    (int) Stok::where('product_id', $idProduk)
+                        ->sum('jumlah_stok')
                 );
 
                 if ($stokTersisa <= 0) {
-                    $pesanError['stok_' . $idProduk] = $produk->nama
-                        . ' sedang kehabisan stok dan tidak dapat dipesan.';
+                    $pesanError['stok_' . $idProduk] =
+                        $produk->nama . ' sedang kehabisan stok.';
+
                 } elseif ($jumlahDipesan > $stokTersisa) {
-                    $pesanError['stok_' . $idProduk] = 'Jumlah pesanan '
-                        . $produk->nama . ' (' . $jumlahDipesan
-                        . ') melebihi stok yang tersedia (' . $stokTersisa . ').';
+                    $pesanError['stok_' . $idProduk] =
+                        'Jumlah pesanan ' . $produk->nama .
+                        ' melebihi stok yang tersedia (' .
+                        $stokTersisa . ').';
                 }
             }
 
@@ -151,12 +175,19 @@ class CheckoutController extends Controller
                 throw ValidationException::withMessages($pesanError);
             }
 
-            // Hitung harga produk, ukuran dari tabel sizes, dan topping.
+            /*
+            |--------------------------------------------------------------------------
+            | HITUNG HARGA PRODUK, UKURAN, DAN TOPPING
+            |--------------------------------------------------------------------------
+            */
+
             $totalHarga = 0;
             $daftarProduk = [];
 
             foreach ($validated['items'] as $item) {
-                $product = $produkTerkunci->get((int) $item['product_id']);
+                $product = $produkTerkunci->get(
+                    (int) $item['product_id']
+                );
 
                 if (!$product) {
                     throw ValidationException::withMessages([
@@ -166,27 +197,33 @@ class CheckoutController extends Controller
 
                 $jumlah = (int) $item['qty'];
                 $hargaSatuan = (float) $product->price;
+
                 $ukuran = null;
                 $toppingDipilih = [];
 
-                // Harga ukuran diambil dari relasi/tabel sizes, bukan konstanta harga.
+                // Menghitung harga ukuran.
                 if ($product->sizes->isNotEmpty()) {
                     $namaUkuran = trim((string) ($item['size'] ?? ''));
+
                     $idUkuran = $item['size_id'] ?? null;
+
                     $dipilih = null;
 
                     if ($namaUkuran !== '') {
-                        $dipilih = $product->sizes->firstWhere('nama', $namaUkuran);
+                        $dipilih = $product->sizes
+                            ->firstWhere('nama', $namaUkuran);
                     }
 
                     if (!$dipilih && !empty($idUkuran)) {
-                        $dipilih = $product->sizes->firstWhere('id', (int) $idUkuran);
+                        $dipilih = $product->sizes
+                            ->firstWhere('id', (int) $idUkuran);
                     }
 
                     if (!$dipilih) {
                         throw ValidationException::withMessages([
-                            'ukuran_' . $product->id => 'Silakan pilih ukuran untuk '
-                                . $product->nama . '.',
+                            'ukuran_' . $product->id =>
+                                'Silakan pilih ukuran untuk ' .
+                                $product->nama . '.',
                         ]);
                     }
 
@@ -194,28 +231,34 @@ class CheckoutController extends Controller
                     $hargaSatuan = (float) $dipilih->harga;
                 }
 
-                // Topping hanya dikenakan pada produk kategori Pizza.
-                $kategoriProduk = strtolower(trim((string) $product->kategori));
+                // Topping hanya untuk kategori Pizza.
+                $kategoriProduk = strtolower(
+                    trim((string) $product->kategori)
+                );
 
                 if ($kategoriProduk === 'pizza') {
-                    $idTopping = array_unique(array_map(
-                        'intval',
-                        $item['toppings'] ?? []
-                    ));
+                    $idTopping = array_unique(
+                        array_map(
+                            'intval',
+                            $item['toppings'] ?? []
+                        )
+                    );
 
                     foreach ($idTopping as $idT) {
                         $topping = $semuaTopping->get($idT);
 
                         if (!$topping) {
                             throw ValidationException::withMessages([
-                                'topping_' . $idT => 'Topping yang dipilih tidak ditemukan.',
+                                'topping_' . $idT =>
+                                    'Topping tidak ditemukan.',
                             ]);
                         }
 
                         if ($topping->sold_out) {
                             throw ValidationException::withMessages([
-                                'topping_' . $idT => 'Topping ' . $topping->nama
-                                    . ' sedang Sold Out.',
+                                'topping_' . $idT =>
+                                    'Topping ' . $topping->nama .
+                                    ' sedang Sold Out.',
                             ]);
                         }
 
@@ -236,34 +279,46 @@ class CheckoutController extends Controller
                     'jumlah' => $jumlah,
                     'ukuran' => $ukuran,
                     'toppings' => $toppingDipilih ?: null,
-                    'catatan' => trim((string) ($item['notes'] ?? '')) ?: null,
+                    'catatan' => trim(
+                        (string) ($item['notes'] ?? '')
+                    ) ?: null,
                     'harga' => $hargaSatuan,
                     'subtotal' => $subtotal,
                 ];
             }
 
-            // Buat pesanan utama milik pembeli yang login.
+            /*
+            |--------------------------------------------------------------------------
+            | SIMPAN PESANAN
+            |--------------------------------------------------------------------------
+            */
+
             $pesanan = Pesanan::forceCreate([
                 'pembeli_id' => $pembeli->id_pembeli,
                 'nama_penerima' => $validated['nama_penerima'],
                 'no_telp' => $validated['no_telp'],
                 'email' => $validated['email'],
+
                 'alamat' => $validated['jenis_pesanan'] === 'Delivery'
                     ? ($validated['alamat'] ?? null)
                     : null,
+
                 'catatan' => $validated['catatan'] ?? null,
                 'total_harga' => $totalHarga,
                 'jenis_pesanan' => $validated['jenis_pesanan'],
                 'status' => 'Menunggu',
                 'metode_pembayaran' => $validated['metode_pembayaran'],
-                'status_pembayaran' => $validated['metode_pembayaran'] === 'Cash'
-                    ? 'Belum Dibayar'
-                    : 'Menunggu Pembayaran',
+
+                'status_pembayaran' =>
+                    $validated['metode_pembayaran'] === 'Cash'
+                        ? 'Belum Dibayar'
+                        : 'Menunggu Pembayaran',
+
                 'dibayar_pada' => null,
                 'snap_token' => null,
             ]);
 
-            // Simpan setiap detail pesanan, termasuk data topping.
+            // Menyimpan detail pesanan.
             foreach ($daftarProduk as $item) {
                 $pesanan->detailPesanans()->forceCreate([
                     'product_id' => $item['product']->getKey(),
@@ -276,7 +331,7 @@ class CheckoutController extends Controller
                 ]);
             }
 
-            // Catat pengurangan stok sebagai jumlah negatif.
+            // Mengurangi stok.
             foreach ($kebutuhan as $idProduk => $jumlahDipesan) {
                 Stok::create([
                     'product_id' => $idProduk,
@@ -289,8 +344,12 @@ class CheckoutController extends Controller
             return $pesanan;
         });
 
-        // Simpan nama, nomor HP, dan alamat ke akun pembeli supaya
-        // pesanan berikutnya (login dengan email yang sama) terisi otomatis.
+        /*
+        |--------------------------------------------------------------------------
+        | SIMPAN PROFIL PEMBELI
+        |--------------------------------------------------------------------------
+        */
+
         $dataProfil = [
             'nama' => $validated['nama_penerima'],
             'no_telp' => $validated['no_telp'],
@@ -305,66 +364,88 @@ class CheckoutController extends Controller
 
         $pembeli->update($dataProfil);
 
-        // Pembayaran tunai.
+        /*
+        |--------------------------------------------------------------------------
+        | PEMBAYARAN CASH
+        |--------------------------------------------------------------------------
+        */
+
         if ($pesanan->metode_pembayaran === 'Cash') {
             return $this->redirectPesanan(
                 $pesanan,
-                $pembeli,
                 'Pesanan berhasil dibuat!'
             );
         }
 
-        // Pembayaran Midtrans.
+        /*
+        |--------------------------------------------------------------------------
+        | PEMBAYARAN MIDTRANS
+        |--------------------------------------------------------------------------
+        */
+
         try {
-            \Midtrans\Config::$serverKey = env('MIDTRANS_SERVER_KEY');
-            \Midtrans\Config::$isProduction = filter_var(
-                env('MIDTRANS_IS_PRODUCTION', false),
-                FILTER_VALIDATE_BOOLEAN
-            );
+            // Mengambil Server Key dari config/services.php.
+            \Midtrans\Config::$serverKey =
+                config('services.midtrans.server_key');
+
+            // Mode mengikuti pengaturan .env.
+            \Midtrans\Config::$isProduction =
+                (bool) config('services.midtrans.is_production', false);
+
             \Midtrans\Config::$isSanitized = true;
             \Midtrans\Config::$is3ds = true;
 
             if (empty(\Midtrans\Config::$serverKey)) {
-                throw new \Exception('MIDTRANS_SERVER_KEY belum diatur di file .env.');
+                throw new \Exception(
+                    'Server Key Midtrans belum diatur.'
+                );
             }
 
+            // Data transaksi Midtrans.
             $params = [
                 'transaction_details' => [
                     'order_id' => 'PZM-' . $pesanan->id_pesanan,
-                    'gross_amount' => (int) round($pesanan->total_harga),
+                    'gross_amount' => (int) round(
+                        $pesanan->total_harga
+                    ),
                 ],
+
                 'customer_details' => [
                     'first_name' => $pesanan->nama_penerima,
                     'email' => $pesanan->email,
                     'phone' => $pesanan->no_telp,
                 ],
-                'enabled_payments' => ['gopay'],
             ];
 
+            // Tidak membatasi metode pembayaran.
+            // Metode yang tampil mengikuti aktivasi akun Midtrans.
             $transaction = \Midtrans\Snap::createTransaction($params);
 
+            // Simpan Snap Token.
             $pesanan->update([
                 'snap_token' => $transaction->token,
             ]);
 
+            // Arahkan pembeli ke halaman pembayaran Midtrans.
             return redirect()->away($transaction->redirect_url);
+
         } catch (\Throwable $e) {
             report($e);
 
             return $this->redirectPesanan(
                 $pesanan,
-                $pembeli,
                 'Pesanan berhasil dibuat!',
-                'Pembayaran Midtrans belum dapat diproses. '
-                    . 'Silakan hubungi admin sebelum mencoba checkout kembali.'
+                'Pembayaran Midtrans belum dapat diproses. ' .
+                'Silakan hubungi admin sebelum mencoba pembayaran kembali.'
             );
         }
     }
 
-    /** Mengarahkan pembeli ke halaman pesanan berhasil. */
+    /**
+     * Mengarahkan pembeli ke halaman pesanan selesai.
+     */
     private function redirectPesanan(
         Pesanan $pesanan,
-        Pembeli $pembeli,
         string $pesan,
         ?string $peringatan = null
     ) {
@@ -379,36 +460,51 @@ class CheckoutController extends Controller
         return $redirect;
     }
 
-    /** Halaman "Pesanan Berhasil Dibuat!" untuk pembeli yang login. */
+    /**
+     * Menampilkan halaman pesanan selesai.
+     */
     public function selesai($id)
     {
-        $pesanan = Pesanan::with('detailPesanans')->findOrFail($id);
+        $pesanan = Pesanan::with('detailPesanans')
+            ->findOrFail($id);
 
         // Pembeli hanya boleh melihat pesanannya sendiri.
         abort_unless(
-            (int) $pesanan->pembeli_id === (int) session('user_id'),
+            (int) $pesanan->pembeli_id ===
+            (int) session('user_id'),
             403
         );
 
         $items = $pesanan->detailPesanans->map(function ($detail) {
             $product = Product::find($detail->product_id);
+
             $dataTopping = $detail->toppings ?? [];
 
-            // Mendukung kolom toppings berupa JSON maupun array cast.
             if (is_string($dataTopping)) {
-                $dataTopping = json_decode($dataTopping, true) ?: [];
+                $dataTopping = json_decode(
+                    $dataTopping,
+                    true
+                ) ?: [];
             }
 
             return [
                 'nama' => $product->nama ?? 'Produk',
                 'ukuran' => $detail->ukuran ?? null,
-                'toppings' => collect($dataTopping)->pluck('nama')->all(),
+
+                'toppings' => collect($dataTopping)
+                    ->pluck('nama')
+                    ->all(),
+
                 'catatan' => $detail->catatan ?? null,
                 'jumlah' => $detail->jumlah,
                 'subtotal' => $detail->subtotal,
             ];
         });
 
-        return view('checkout.selesai', compact('pesanan', 'items'));
+        return view(
+            'checkout.selesai',
+            compact('pesanan', 'items')
+        );
     }
 }
+

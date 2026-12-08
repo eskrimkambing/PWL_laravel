@@ -1,3 +1,4 @@
+
 @extends('layouts.pembeli')
 
 @section('title', 'Detail Pesanan')
@@ -205,6 +206,7 @@
             padding: 12px;
             font-weight: 600;
             font-size: 15px;
+            cursor: pointer;
         }
 
         .dp-btn:hover {
@@ -228,7 +230,14 @@
     @php
         $sudahBayar = $pesanan->status_pembayaran === 'Dibayar';
         $dibatalkan = $pesanan->status === 'Dibatalkan';
-        $dikonfirmasi = $sudahBayar || in_array($pesanan->status, ['Diproses', 'Pengantaran', 'Selesai']);
+
+        $dikonfirmasi = $sudahBayar ||
+            in_array($pesanan->status, [
+                'Diproses',
+                'Pengantaran',
+                'Selesai'
+            ]);
+
         $diterima = $pesanan->status === 'Selesai';
         $labelJenis = $pesanan->jenis_pesanan;
     @endphp
@@ -237,173 +246,302 @@
 
         {{-- NOTIFIKASI --}}
         @if (session('success'))
-            <div class="alert alert-success">{{ session('success') }}</div>
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
         @endif
 
         @if (session('error'))
-            <div class="alert alert-danger">{{ session('error') }}</div>
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
         @endif
 
         {{-- HEADER --}}
         <div class="dp-head">
-            <a href="{{ route('pesanans.index') }}" class="dp-back" title="Kembali ke riwayat pesanan">←</a>
+            <a href="{{ route('pesanans.index') }}"
+                class="dp-back"
+                title="Kembali ke riwayat pesanan">
+                ←
+            </a>
+
             <div>
                 <div class="dp-order-label">Order ID</div>
-                <div class="dp-order-id">#{{ $pesanan->id_pesanan }}</div>
+                <div class="dp-order-id">
+                    #{{ $pesanan->id_pesanan }}
+                </div>
             </div>
         </div>
 
-        <div class="dp-brand">Pizza Mozza · {{ $labelJenis }}</div>
+        <div class="dp-brand">
+            Pizza Mozza · {{ $labelJenis }}
+        </div>
+
         <div class="dp-date">
-            {{ $pesanan->created_at ? $pesanan->created_at->format('d M Y, H:i') : '-' }}
+            {{ $pesanan->created_at
+                ? $pesanan->created_at->format('d M Y, H:i')
+                : '-' }}
         </div>
 
         @if ($dibatalkan)
-            <div class="dp-batal">Pesanan ini dibatalkan.</div>
+            <div class="dp-batal">
+                Pesanan ini dibatalkan.
+            </div>
         @endif
 
         <div class="dp-layout">
+
             <div>
+
                 {{-- PROGRES PESANAN --}}
                 <div class="dp-card">
+
                     <div class="dp-step on">
                         <span class="dp-dot">✓</span>
                         <span>Menunggu Pembayaran</span>
                     </div>
 
                     <div class="dp-step {{ $dikonfirmasi ? 'on' : 'off' }}">
-                        <span class="dp-dot">{{ $dikonfirmasi ? '✓' : '' }}</span>
+                        <span class="dp-dot">
+                            {{ $dikonfirmasi ? '✓' : '' }}
+                        </span>
                         <span>Pesanan dikonfirmasi</span>
                     </div>
 
                     <div class="dp-step {{ $diterima ? 'on' : 'off' }}">
-                        <span class="dp-dot">{{ $diterima ? '✓' : '' }}</span>
+                        <span class="dp-dot">
+                            {{ $diterima ? '✓' : '' }}
+                        </span>
                         <span>Pesanan diterima</span>
                     </div>
+
                 </div>
 
                 {{-- TOTAL DAN PEMBAYARAN --}}
                 <div class="dp-card">
+
                     <div class="d-flex justify-content-between align-items-start mb-3">
+
                         <div>
                             <div class="dp-total-label">Grand Total</div>
-                            <div class="dp-total">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</div>
+
+                            <div class="dp-total">
+                                Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
+                            </div>
                         </div>
 
                         @if ($sudahBayar)
                             <div class="dp-paid">
-                                paid <span class="dp-paid-dot">✓</span>
+                                paid
+                                <span class="dp-paid-dot">✓</span>
                             </div>
                         @endif
+
                     </div>
 
-                    <div class="dp-total-label mb-1">Metode Pembayaran</div>
-                    <div class="fw-semibold">{{ $pesanan->metode_pembayaran ?? '-' }}</div>
+                    <div class="dp-total-label mb-1">
+                        Metode Pembayaran
+                    </div>
+
+                    <div class="fw-semibold">
+                        {{ $pesanan->metode_pembayaran ?? '-' }}
+                    </div>
+
                 </div>
 
             </div>
+
             <div>
+
                 {{-- PRODUK --}}
                 <div class="dp-card">
+
                     @forelse ($pesanan->detailPesanans as $detail)
+
                         <div class="dp-row">
+
                             <div class="flex-grow-1">
-                                <div>{{ $detail->product->nama ?? 'Produk tidak ditemukan' }}</div>
+
+                                <div>
+                                    {{ $detail->product->nama ?? 'Produk tidak ditemukan' }}
+                                </div>
+
                                 @if ($detail->ukuran || !empty($detail->toppings))
+
                                     <div class="dp-sub">
+
                                         @if ($detail->ukuran)
                                             Ukuran: {{ $detail->ukuran }}
                                         @endif
+
                                         @if (!empty($detail->toppings))
+
                                             @if ($detail->ukuran)
                                                 ·
                                             @endif
-                                            Topping: {{ collect($detail->toppings)->pluck('nama')->implode(', ') }}
+
+                                            Topping:
+                                            {{ collect($detail->toppings)->pluck('nama')->implode(', ') }}
+
                                         @endif
+
                                     </div>
+
                                 @endif
+
                             </div>
 
-                            <div style="min-width: 36px; text-align: center;">{{ $detail->jumlah }}</div>
+                            <div style="min-width: 36px; text-align: center;">
+                                {{ $detail->jumlah }}
+                            </div>
 
                             <div style="min-width: 110px; text-align: right;">
                                 Rp {{ number_format($detail->subtotal, 0, ',', '.') }}
                             </div>
+
                         </div>
+
                     @empty
-                        <div class="dp-muted text-center py-3">Tidak ada detail produk.</div>
+
+                        <div class="dp-muted text-center py-3">
+                            Tidak ada detail produk.
+                        </div>
+
                     @endforelse
 
                     <div class="dp-row">
+
                         <div class="dp-muted">Subtotal</div>
-                        <div>Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</div>
+
+                        <div>
+                            Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
+                        </div>
+
                     </div>
 
                     <div class="dp-row">
+
                         <div class="dp-grand">Grand Total</div>
-                        <div class="dp-grand">Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}</div>
+
+                        <div class="dp-grand">
+                            Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
+                        </div>
+
                     </div>
+
                 </div>
 
                 {{-- BAYAR MIDTRANS --}}
-                @if ($pesanan->metode_pembayaran === 'Midtrans' && !$sudahBayar && !$dibatalkan)
-                    <div class="dp-card">
-                        <div class="fw-semibold mb-1">Pembayaran</div>
-                        <div class="dp-muted mb-3">Lanjutkan pembayaran untuk menyelesaikan pesanan.</div>
+                @if (
+                    $pesanan->metode_pembayaran === 'Midtrans' &&
+                    !$sudahBayar &&
+                    !$dibatalkan
+                )
 
-                        <form action="{{ route('pesanans.bayar', $pesanan->id_pesanan) }}" method="POST">
+                    <div class="dp-card">
+
+                        <div class="fw-semibold mb-1">
+                            Pembayaran
+                        </div>
+
+                        <div class="dp-muted mb-3">
+                            Lanjutkan pembayaran untuk menyelesaikan pesanan.
+                        </div>
+
+                        <form
+                            action="{{ route('pesanans.bayar', $pesanan->id_pesanan) }}"
+                            method="POST">
+
                             @csrf
-                            <button type="submit" class="dp-btn">Bayar Sekarang</button>
+
+                            <button type="submit" class="dp-btn">
+                                Bayar Sekarang
+                            </button>
+
                         </form>
+
                     </div>
+
                 @endif
 
                 {{-- CASH --}}
-                @if ($pesanan->metode_pembayaran === 'Cash' && !$sudahBayar && !$dibatalkan)
+                @if (
+                    $pesanan->metode_pembayaran === 'Cash' &&
+                    !$sudahBayar &&
+                    !$dibatalkan
+                )
+
                     <div class="dp-card">
-                        <div class="fw-semibold mb-1">Pembayaran Cash</div>
-                        <div class="dp-muted">Silakan lakukan pembayaran langsung kepada kasir.</div>
+
+                        <div class="fw-semibold mb-1">
+                            Pembayaran Cash
+                        </div>
+
+                        <div class="dp-muted">
+                            Silakan lakukan pembayaran langsung kepada kasir.
+                        </div>
+
                     </div>
+
                 @endif
 
             </div>
+
         </div>
 
     </div>
 @endsection
 
-{{-- MIDTRANS SNAP --}}
-@if (session('snap_token') && $pesanan->metode_pembayaran === 'Midtrans' && $pesanan->status_pembayaran !== 'Dibayar')
+
+{{-- MIDTRANS SNAP PRODUCTION --}}
+@if (
+    session('snap_token') &&
+    $pesanan->metode_pembayaran === 'Midtrans' &&
+    $pesanan->status_pembayaran !== 'Dibayar'
+)
+
     @push('scripts')
-        <script src="https://app.sandbox.midtrans.com/snap/snap.js"
-            data-client-key="{{ config('services.midtrans.client_key') }}"></script>
+
+        {{-- MIDTRANS PRODUCTION --}}
+        <script
+            src="https://app.midtrans.com/snap/snap.js"
+            data-client-key="{{ config('services.midtrans.client_key') }}">
+        </script>
 
         <script>
             document.addEventListener('DOMContentLoaded', function() {
 
                 const snapToken = @json(session('snap_token'));
 
-                if (snapToken) {
+                if (snapToken && window.snap) {
+
                     window.snap.pay(snapToken, {
-                        onSuccess: function() {
+
+                        onSuccess: function(result) {
                             window.location.reload();
                         },
 
-                        onPending: function() {
+                        onPending: function(result) {
                             window.location.reload();
                         },
 
-                        onError: function() {
-                            alert('Pembayaran gagal.');
+                        onError: function(result) {
+                            alert('Pembayaran gagal. Silakan coba kembali.');
                         },
 
                         onClose: function() {
                             console.log('Halaman pembayaran ditutup.');
                         }
+
                     });
+
+                } else {
+                    console.error('Midtrans Snap belum berhasil dimuat.');
                 }
 
             });
         </script>
+
     @endpush
+
 @endif

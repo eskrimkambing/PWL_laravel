@@ -208,6 +208,13 @@ class PesananController extends Controller
             );
         }
 
+        if ($pesanan->status === 'Dibatalkan') {
+            return back()->with(
+                'error',
+                'Pesanan yang dibatalkan tidak dapat dibayar.'
+            );
+        }
+
         if ($pesanan->detailPesanans->isEmpty()) {
             return back()->with(
                 'error',
@@ -245,13 +252,11 @@ class PesananController extends Controller
                 );
             }
 
-            $namaProduk = $detail->product->name
-                ?? $detail->product->nama_produk
-                ?? 'Produk';
+            $namaProduk = $detail->product->nama ?? 'Produk';
 
             $items[] = [
                 'id' => (string) $detail->product_id,
-                'price' => (int) $detail->harga,
+                'price' => (int) round($detail->harga),
                 'quantity' => (int) $detail->jumlah,
                 'name' => mb_substr($namaProduk, 0, 50),
             ];
@@ -290,6 +295,7 @@ class PesananController extends Controller
                 ->route('pesanans.show', $pesanan->id_pesanan)
                 ->with('success', 'Token pembayaran berhasil dibuat.')
                 ->with('snap_token', $token);
+
         } catch (\Throwable $e) {
 
             report($e);
@@ -402,3 +408,4 @@ class PesananController extends Controller
         );
     }
 }
+
