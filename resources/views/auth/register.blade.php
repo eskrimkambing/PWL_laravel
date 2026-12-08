@@ -4,7 +4,7 @@
 
 @section('content')
 
-    <span class="hero-label">🍕 BERGABUNG DENGAN Pizza Mozza</span>
+    
 
     <div class="auth-card">
 
