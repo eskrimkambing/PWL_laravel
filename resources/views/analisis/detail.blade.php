@@ -41,9 +41,125 @@
     $maxPesanan = $ranking->max('jumlah_pesanan');
     $maxBelanja = $ranking->max('total_belanja');
 
+    $namaField = ['01' => 'c1_c2', '02' => 'c1_c3', '12' => 'c2_c3'];
+
     $f = fn ($x, $d = 4) => number_format($x, $d, ',', '.');
     $rp = fn ($x) => number_format($x, 0, ',', '.');
 @endphp
+
+<style>
+    /* Jarak antar langkah perhitungan */
+    .langkah-judul {
+        margin-top: 1.5rem;
+        margin-bottom: .75rem;
+        padding-top: .9rem;
+        border-top: 1px dashed #eadfd9;
+    }
+    form + .langkah-judul { margin-top: 1.25rem; }
+    /* Langkah 1 tepat di bawah judul: tanpa garis & jarak ekstra */
+    h5 + .langkah-judul { margin-top: 0; padding-top: 0; border-top: 0; }
+    .rumus-singkat { margin-bottom: .75rem; }
+    .tabel-hitung { margin-bottom: .5rem; }
+    /* Langkah yang langsung setelah tabel: jarak lebih rapat */
+    .table-responsive + .langkah-judul,
+    .alert + .langkah-judul { margin-top: .75rem; }
+
+    .saaty-box {
+        border: 1px solid #eadfd9;
+        border-radius: 12px;
+        overflow: hidden;
+        max-width: 720px;
+        background: #fff;
+    }
+    .saaty-table {
+        width: 100%;
+        margin: 0;
+        border-collapse: collapse;
+        text-align: center;
+    }
+    .saaty-table th,
+    .saaty-table td {
+        padding: 14px 12px;
+        border-bottom: 1px solid #f0e6e0;
+        border-right: 1px solid #f0e6e0;
+        vertical-align: middle;
+    }
+    .saaty-table tr > *:last-child { border-right: 0; }
+    .saaty-table tbody tr:last-child > * { border-bottom: 0; }
+
+    .saaty-table thead th {
+        background: #fbeeea;
+        color: #8a1c14;
+        font-size: .85rem;
+        letter-spacing: .03em;
+    }
+    .saaty-table .kriteria {
+        background: #fdf7f4;
+        text-align: left;
+        min-width: 150px;
+        white-space: nowrap;
+    }
+    .saaty-table .kriteria small {
+        display: block;
+        font-weight: 400;
+        color: #8c7f7a;
+    }
+    .saaty-table .sel-tetap {
+        background: #f7f5f4;
+        color: #6b625e;
+        font-weight: 600;
+    }
+    .saaty-table .sel-tetap small {
+        display: block;
+        font-weight: 400;
+        font-size: .72rem;
+        color: #a39a96;
+        margin-top: 2px;
+    }
+    .saaty-table .sel-edit { background: #fffaf3; }
+    .saaty-table .sel-edit input {
+        max-width: 110px;
+        margin: 0 auto;
+        text-align: center;
+        font-weight: 600;
+        border: 1.5px solid #e8a33d;
+        border-radius: 8px;
+    }
+    .saaty-table .sel-edit input:focus {
+        border-color: #d9381e;
+        box-shadow: 0 0 0 .2rem rgba(217, 56, 30, .15);
+    }
+    .saaty-table .sel-edit small {
+        display: block;
+        font-size: .72rem;
+        color: #c27d12;
+        margin-top: 4px;
+    }
+    .saaty-table .baris-jumlah > * {
+        background: #fbeeea;
+        font-weight: 700;
+        color: #8a1c14;
+    }
+    .saaty-legend {
+        display: flex;
+        gap: 18px;
+        flex-wrap: wrap;
+        font-size: .82rem;
+        color: #6b625e;
+        margin: 12px 0;
+    }
+    .saaty-legend span::before {
+        content: "";
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border-radius: 3px;
+        margin-right: 6px;
+        vertical-align: -1px;
+    }
+    .saaty-legend .l-edit::before  { background: #fffaf3; border: 1.5px solid #e8a33d; }
+    .saaty-legend .l-tetap::before { background: #f7f5f4; border: 1px solid #d5cfcc; }
+</style>
 
 <div class="container-fluid">
 
@@ -51,7 +167,7 @@
     <div class="mb-4">
         <h3 class="fw-bold mb-1">Cara Perhitungan Pelanggan Setia</h3>
         <p class="text-secondary mb-0">
-            Langkah-langkah perhitungan dari data awal sampai nilai akhir
+            Langkah-langkah perhitungan sampai nilai akhir
         </p>
     </div>
 
@@ -83,71 +199,12 @@
         </div>
     @endif
 
-    {{-- ===================== 1. DATA AWAL ===================== --}}
+    {{-- ===================== 1. AHP ===================== --}}
     <div class="card mb-4">
         <div class="card-body">
 
             <h5 class="fw-bold mb-3">
-                1. Data Awal Pelanggan
-            </h5>
-
-            @if ($ranking->isEmpty())
-
-                <p class="text-center py-3 mb-0">
-                    Belum ada data transaksi yang dibayar pada periode ini.
-                </p>
-
-            @else
-
-                <p class="text-secondary">
-                    Jarak hari = selisih hari dari belanja terakhir
-                    ke akhir periode, ditambah 1 agar tidak nol.
-                </p>
-
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped align-middle tabel-hitung">
-                        <thead>
-                            <tr>
-                                <th>No</th>
-                                <th>Nama Pelanggan</th>
-                                <th>C1 — Jarak Hari</th>
-                                <th>C2 — Jumlah Pesanan</th>
-                                <th>C3 — Total Belanja</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-                            @foreach ($ranking as $i => $item)
-                                <tr>
-                                    <td>{{ $i + 1 }}</td>
-                                    <td>{{ $item->nama ?: $item->email }}</td>
-                                    <td>{{ $item->jarak_hari }}</td>
-                                    <td>{{ $item->jumlah_pesanan }}</td>
-                                    <td>Rp {{ $rp($item->total_belanja) }}</td>
-                                </tr>
-                            @endforeach
-
-                            <tr class="table-light fw-bold">
-                                <td colspan="2">Nilai pembanding</td>
-                                <td>min = {{ $minHari }}</td>
-                                <td>max = {{ $maxPesanan }}</td>
-                                <td>max = Rp {{ $rp($maxBelanja) }}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-            @endif
-
-        </div>
-    </div>
-
-    {{-- ===================== 2. AHP ===================== --}}
-    <div class="card mb-4">
-        <div class="card-body">
-
-            <h5 class="fw-bold mb-3">
-                2. Pembobotan Kriteria dengan AHP
+                1. Pembobotan Kriteria dengan AHP
             </h5>
 
             {{-- LANGKAH 1 --}}
@@ -165,11 +222,11 @@
                 @csrf
                 <input type="hidden" name="bulan" value="{{ $bulan }}">
 
-                <div class="table-responsive">
-                    <table class="table table-bordered table-sm text-center align-middle tabel-hitung w-auto">
+                <div class="saaty-box table-responsive">
+                    <table class="saaty-table">
                         <thead>
                             <tr>
-                                <th>Kriteria</th>
+                                <th class="text-start">Kriteria</th>
                                 @foreach ($kode as $k)
                                     <th>{{ $k }}</th>
                                 @endforeach
@@ -179,75 +236,52 @@
                         <tbody>
                             @for ($i = 0; $i < $n; $i++)
                                 <tr>
-                                    <th>
+                                    <th class="kriteria">
                                         {{ $kode[$i] }}
-                                        <small class="fw-normal text-secondary d-block">
-                                            ({{ $namaKriteria[$i] }})
-                                        </small>
+                                        <small>{{ $namaKriteria[$i] }}</small>
                                     </th>
 
                                     @for ($j = 0; $j < $n; $j++)
-                                        <td style="min-width: 135px;">
 
-                                            {{-- DIAGONAL SELALU 1 --}}
-                                            @if ($i === $j)
-                                                <input type="text"
-                                                       class="form-control form-control-sm text-center"
-                                                       value="1"
-                                                       readonly>
+                                        {{-- DIAGONAL --}}
+                                        @if ($i === $j)
+                                            <td class="sel-tetap">
+                                                1
+                                                <small>tetap</small>
+                                            </td>
 
-                                            {{-- C1 DIBANDING C2 --}}
-                                            @elseif ($i === 0 && $j === 1)
-                                                <input type="number"
-                                                       name="c1_c2"
-                                                       class="form-control form-control-sm text-center"
-                                                       value="{{ old('c1_c2', $setting->c1_c2) }}"
-                                                       min="0.111111"
-                                                       max="9"
-                                                       step="any"
+                                        {{-- NILAI YANG BISA DIEDIT (segitiga atas) --}}
+                                        @elseif ($i < $j)
+                                            @php
+                                                $field = $namaField[$i . $j];
+                                                $nilaiSekarang = (float) old($field, $setting->$field);
+                                            @endphp
+                                            <td class="sel-edit">
+                                                <input type="text" name="{{ $field }}"
+                                                       class="form-control form-control-sm"
+                                                       value="{{ old($field, $teksA[$i][$j]) }}"
+                                                       inputmode="decimal"
+                                                       pattern="^\s*\d+([.,]\d+)?\s*(/\s*\d+([.,]\d+)?)?\s*$"
+                                                       placeholder="mis. 3 atau 1/3"
+                                                       title="Isi angka 1-9 atau pecahan 1/2 sampai 1/9"
                                                        required>
-                                                <small class="text-muted">Dapat diedit</small>
+                                                <small>bisa diedit</small>
+                                            </td>
 
-                                            {{-- C1 DIBANDING C3 --}}
-                                            @elseif ($i === 0 && $j === 2)
-                                                <input type="number"
-                                                       name="c1_c3"
-                                                       class="form-control form-control-sm text-center"
-                                                       value="{{ old('c1_c3', $setting->c1_c3) }}"
-                                                       min="0.111111"
-                                                       max="9"
-                                                       step="any"
-                                                       required>
-                                                <small class="text-muted">Dapat diedit</small>
+                                        {{-- KEBALIKAN OTOMATIS --}}
+                                        @else
+                                            <td class="sel-tetap">
+                                                {{ $f($A[$i][$j], 4) }}
+                                                <small>kebalikan otomatis</small>
+                                            </td>
+                                        @endif
 
-                                            {{-- C2 DIBANDING C3 --}}
-                                            @elseif ($i === 1 && $j === 2)
-                                                <input type="number"
-                                                       name="c2_c3"
-                                                       class="form-control form-control-sm text-center"
-                                                       value="{{ old('c2_c3', $setting->c2_c3) }}"
-                                                       min="0.111111"
-                                                       max="9"
-                                                       step="any"
-                                                       required>
-                                                <small class="text-muted">Dapat diedit</small>
-
-                                            {{-- NILAI KEBALIKAN OTOMATIS --}}
-                                            @else
-                                                <input type="text"
-                                                       class="form-control form-control-sm text-center bg-light"
-                                                       value="{{ $f($A[$i][$j], 6) }}"
-                                                       readonly>
-                                                <small class="text-muted">Kebalikan otomatis</small>
-                                            @endif
-
-                                        </td>
                                     @endfor
                                 </tr>
                             @endfor
 
-                            <tr class="table-light fw-bold">
-                                <td>Jumlah</td>
+                            <tr class="baris-jumlah">
+                                <td class="text-start">Jumlah</td>
                                 @for ($j = 0; $j < $n; $j++)
                                     <td>{{ $f($jumlahKolom[$j]) }}</td>
                                 @endfor
@@ -256,10 +290,15 @@
                     </table>
                 </div>
 
+                <div class="saaty-legend">
+                    <span class="l-edit">Nilai perbandingan (bisa diedit)</span>
+                    <span class="l-tetap">Terisi otomatis</span>
+                </div>
+
                 <div class="small text-secondary mb-3">
-                    C1 = Terakhir Belanja, C2 = Jumlah Pesanan, dan C3 = Total Belanja.
-                    Nilai diagonal tetap 1. Tiga nilai perbandingan utama dapat diedit;
-                    tiga nilai kebalikannya mengikuti perubahan secara otomatis.
+                    Skala Saaty: 1 = sama penting, 3 = sedikit lebih penting, 5 = lebih penting,
+                    7 = sangat penting, 9 = mutlak lebih penting. Ketik angka 1-9, atau pecahan seperti 1/3 dan 1/5
+                    jika kriteria baris lebih tidak penting dari kolom. Kolom kebalikan terisi otomatis.
                 </div>
 
                 <button type="submit" class="btn btn-danger">
@@ -457,34 +496,22 @@
                         <tr>
                             <td>C1</td>
                             <td>Terakhir Belanja</td>
-                            <td>
-                                {{ number_format($bobot['terakhir_belanja'], 4, ',', '.') }}
-                            </td>
-                            <td>
-                                <span class="badge bg-danger">Cost</span>
-                            </td>
+                            <td>{{ number_format($bobot['terakhir_belanja'], 4, ',', '.') }}</td>
+                            <td><span class="badge bg-danger">Cost</span></td>
                         </tr>
 
                         <tr>
                             <td>C2</td>
                             <td>Jumlah Pesanan</td>
-                            <td>
-                                {{ number_format($bobot['jumlah_pesanan'], 4, ',', '.') }}
-                            </td>
-                            <td>
-                                <span class="badge bg-success">Benefit</span>
-                            </td>
+                            <td>{{ number_format($bobot['jumlah_pesanan'], 4, ',', '.') }}</td>
+                            <td><span class="badge bg-success">Benefit</span></td>
                         </tr>
 
                         <tr>
                             <td>C3</td>
                             <td>Total Belanja</td>
-                            <td>
-                                {{ number_format($bobot['total_belanja'], 4, ',', '.') }}
-                            </td>
-                            <td>
-                                <span class="badge bg-success">Benefit</span>
-                            </td>
+                            <td>{{ number_format($bobot['total_belanja'], 4, ',', '.') }}</td>
+                            <td><span class="badge bg-success">Benefit</span></td>
                         </tr>
                     </tbody>
                 </table>
@@ -493,14 +520,20 @@
         </div>
     </div>
 
+    @if ($ranking->isEmpty())
+        <div class="alert alert-info">
+            Belum ada data transaksi yang dibayar pada periode ini.
+        </div>
+    @endif
+
     @if ($ranking->isNotEmpty())
 
-        {{-- ===================== 3. NORMALISASI SAW ===================== --}}
+        {{-- ===================== 2. NORMALISASI SAW ===================== --}}
         <div class="card mb-4">
             <div class="card-body">
 
                 <h5 class="fw-bold mb-3">
-                    3. Normalisasi SAW
+                    2. Normalisasi SAW
                 </h5>
 
                 <div class="rumus-singkat">
@@ -555,12 +588,12 @@
             </div>
         </div>
 
-        {{-- ===================== 4. NILAI AKHIR ===================== --}}
+        {{-- ===================== 3. NILAI AKHIR ===================== --}}
         <div class="card mb-4">
             <div class="card-body">
 
                 <h5 class="fw-bold mb-3">
-                    4. Perhitungan Nilai Akhir
+                    3. Perhitungan Nilai Akhir
                 </h5>
 
                 <div class="rumus-singkat">
@@ -593,13 +626,9 @@
                                 @endphp
 
                                 <tr>
-                                    <td class="fw-bold">
-                                        {{ $item->peringkat }}
-                                    </td>
+                                    <td class="fw-bold">{{ $item->peringkat }}</td>
 
-                                    <td>
-                                        {{ $item->nama ?: $item->email }}
-                                    </td>
+                                    <td>{{ $item->nama ?: $item->email }}</td>
 
                                     <td>
                                         {{ $f($bobot['terakhir_belanja']) }}
