@@ -64,15 +64,16 @@ class AnalisisKeputusanController extends Controller
             $bobot[$i] = array_sum($normalisasi[$i]) / 3;
         }
 
+        // Menampilkan nilai sebagai pecahan (1/2 sampai 1/9) atau bilangan bulat.
         $formatNilai = function ($value) {
-            if (abs($value - 1) < 0.000001) return '1';
-            if (abs($value - 1 / 3) < 0.000001) return '1/3';
-            if (abs($value - 1 / 5) < 0.000001) return '1/5';
-            if (abs($value - 1 / 7) < 0.000001) return '1/7';
-            if (abs($value - 1 / 9) < 0.000001) return '1/9';
-
             if (abs($value - round($value)) < 0.000001) {
                 return (string) (int) round($value);
+            }
+
+            for ($p = 2; $p <= 9; $p++) {
+                if (abs($value - 1 / $p) < 0.000001) {
+                    return '1/' . $p;
+                }
             }
 
             return rtrim(
@@ -156,10 +157,32 @@ class AnalisisKeputusanController extends Controller
     }
 
     /**
+     * Mengubah input seperti "1/3" atau "3" menjadi angka desimal.
+     */
+    private function ubahPecahan($nilai)
+    {
+        $nilai = trim(str_replace(',', '.', (string) $nilai));
+
+        if (preg_match('/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/', $nilai, $m)
+            && (float) $m[2] > 0) {
+            return (float) $m[1] / (float) $m[2];
+        }
+
+        return $nilai;
+    }
+
+    /**
      * Menyimpan nilai perbandingan Saaty.
      */
     public function simpanPerbandinganAHP(Request $request)
     {
+        // Ubah "1/3" menjadi desimal sebelum divalidasi
+        $request->merge([
+            'c1_c2' => $this->ubahPecahan($request->input('c1_c2')),
+            'c1_c3' => $this->ubahPecahan($request->input('c1_c3')),
+            'c2_c3' => $this->ubahPecahan($request->input('c2_c3')),
+        ]);
+
         $validated = $request->validate([
             'c1_c2' => ['required', 'numeric', 'gt:0', 'between:0.111111,9'],
             'c1_c3' => ['required', 'numeric', 'gt:0', 'between:0.111111,9'],
