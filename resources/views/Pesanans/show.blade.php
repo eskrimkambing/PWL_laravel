@@ -182,7 +182,7 @@
             border-bottom: none;
         }
 
-        .dp-row > div {
+        .dp-row>div {
             color: #222222 !important;
             opacity: 1 !important;
             filter: none !important;
@@ -255,12 +255,7 @@
         $sudahBayar = $pesanan->status_pembayaran === 'Dibayar';
         $dibatalkan = $pesanan->status === 'Dibatalkan';
 
-        $dikonfirmasi = $sudahBayar ||
-            in_array($pesanan->status, [
-                'Diproses',
-                'Pengantaran',
-                'Selesai'
-            ]);
+        $dikonfirmasi = $sudahBayar || in_array($pesanan->status, ['Diproses', 'Pengantaran', 'Selesai']);
 
         $diterima = $pesanan->status === 'Selesai';
         $labelJenis = $pesanan->jenis_pesanan;
@@ -283,9 +278,7 @@
 
         {{-- HEADER --}}
         <div class="dp-head">
-            <a href="{{ route('pesanans.index') }}"
-                class="dp-back"
-                title="Kembali ke riwayat pesanan">
+            <a href="{{ route('pesanans.index') }}" class="dp-back" title="Kembali ke riwayat pesanan">
                 ←
             </a>
 
@@ -302,9 +295,7 @@
         </div>
 
         <div class="dp-date">
-            {{ $pesanan->created_at
-                ? $pesanan->created_at->format('d M Y, H:i')
-                : '-' }}
+            {{ $pesanan->created_at ? $pesanan->created_at->format('d M Y, H:i') : '-' }}
         </div>
 
         @if ($dibatalkan)
@@ -389,7 +380,6 @@
                                 </div>
 
                                 @if ($detail->ukuran || !empty($detail->toppings))
-
                                     <div class="dp-sub">
 
                                         @if ($detail->ukuran)
@@ -397,18 +387,15 @@
                                         @endif
 
                                         @if (!empty($detail->toppings))
-
                                             @if ($detail->ukuran)
                                                 ·
                                             @endif
 
                                             Topping:
                                             {{ collect($detail->toppings)->pluck('nama')->implode(', ') }}
-
                                         @endif
 
                                     </div>
-
                                 @endif
 
                             </div>
@@ -449,13 +436,47 @@
 
                 </div>
 
-                {{-- BAYAR MIDTRANS --}}
-                @if (
-                    $pesanan->metode_pembayaran === 'Midtrans' &&
-                    !$sudahBayar &&
-                    !$dibatalkan
-                )
+                {{-- BATALKAN PESANAN --}}
+                @if (!in_array($pesanan->status, ['Selesai', 'Dibatalkan'], true))
+                    <div class="dp-card">
+                        <div class="fw-semibold mb-2">Batalkan Pesanan</div>
+                        <div class="dp-muted mb-3">Jika ingin membatalkan pesanan, silakan pilih alasan pembatalan.</div>
 
+                        <form action="{{ route('pesanans.batalkan', $pesanan->id_pesanan) }}" method="POST"
+                            onsubmit="return confirm('Apakah kamu yakin ingin membatalkan pesanan ini?')">
+                            @csrf
+
+                            @php
+                                $alasanPembatalan = [
+                                    'Salah memilih menu atau ukuran',
+                                    'Ingin mengubah isi pesanan',
+                                    'Salah mengisi data atau alamat',
+                                    'Berubah pikiran',
+                                    'Lainnya',
+                                ];
+                            @endphp
+
+                            @foreach ($alasanPembatalan as $alasan)
+                                <label class="d-flex align-items-center gap-2 mb-2">
+                                    <input type="radio" name="alasan_batal" value="{{ $alasan }}"
+                                        {{ old('alasan_batal') === $alasan ? 'checked' : '' }} required>
+                                    <span>{{ $alasan }}</span>
+                                </label>
+                            @endforeach
+
+                            @error('alasan_batal')
+                                <div class="text-danger small mb-2">{{ $message }}</div>
+                            @enderror
+
+                            <button type="submit" class="btn btn-danger w-100 mt-2">
+                                Batalkan Pesanan
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
+                {{-- BAYAR MIDTRANS --}}
+                @if ($pesanan->metode_pembayaran === 'Midtrans' && !$sudahBayar && !$dibatalkan)
                     <div class="dp-card">
 
                         <div class="fw-semibold mb-1">
@@ -466,9 +487,7 @@
                             Lanjutkan pembayaran untuk menyelesaikan pesanan.
                         </div>
 
-                        <form
-                            action="{{ route('pesanans.bayar', $pesanan->id_pesanan) }}"
-                            method="POST">
+                        <form action="{{ route('pesanans.bayar', $pesanan->id_pesanan) }}" method="POST">
 
                             @csrf
 
@@ -479,16 +498,10 @@
                         </form>
 
                     </div>
-
                 @endif
 
                 {{-- CASH --}}
-                @if (
-                    $pesanan->metode_pembayaran === 'Cash' &&
-                    !$sudahBayar &&
-                    !$dibatalkan
-                )
-
+                @if ($pesanan->metode_pembayaran === 'Cash' && !$sudahBayar && !$dibatalkan)
                     <div class="dp-card">
 
                         <div class="fw-semibold mb-1">
@@ -500,7 +513,6 @@
                         </div>
 
                     </div>
-
                 @endif
 
             </div>
@@ -511,17 +523,9 @@
 @endsection
 
 {{-- MIDTRANS SNAP --}}
-@if (
-    session('snap_token') &&
-    $pesanan->metode_pembayaran === 'Midtrans' &&
-    $pesanan->status_pembayaran !== 'Dibayar'
-)
-
+@if (session('snap_token') && $pesanan->metode_pembayaran === 'Midtrans' && $pesanan->status_pembayaran !== 'Dibayar')
     @push('scripts')
-
-        <script
-            src="https://app.midtrans.com/snap/snap.js"
-            data-client-key="{{ config('services.midtrans.client_key') }}">
+        <script src="https://app.midtrans.com/snap/snap.js" data-client-key="{{ config('services.midtrans.client_key') }}">
         </script>
 
         <script>
@@ -557,8 +561,5 @@
 
             });
         </script>
-
     @endpush
-
 @endif
-

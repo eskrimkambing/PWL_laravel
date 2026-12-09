@@ -262,15 +262,25 @@ Route::middleware('role:pembeli')->group(function () {
 
     // PESANAN PEMBELI
 
+    // PESANAN PEMBELI
+
     Route::get('/pesanans', [PesananController::class, 'index'])
         ->name('pesanans.index');
 
     Route::get('/pesanans/{id}', [PesananController::class, 'show'])
         ->name('pesanans.show');
 
-    Route::post('/pesanans/{id}/bayar', [PesananController::class, 'bayar'])
-        ->name('pesanans.bayar');
+    // BATALKAN PESANAN
+    Route::post('/pesanans/{id}/batalkan', [
+        PesananController::class,
+        'batalkan'
+    ])->name('pesanans.batalkan');
 
+    // PEMBAYARAN PESANAN
+    Route::post('/pesanans/{id}/bayar', [
+        PesananController::class,
+        'bayar'
+    ])->name('pesanans.bayar');
 
     // PROFIL PEMBELI
 
