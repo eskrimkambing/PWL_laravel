@@ -1,4 +1,3 @@
-
 @extends('layouts.pembeli')
 
 @section('title', 'Detail Pesanan')
@@ -8,9 +7,10 @@
         .dp-wrap {
             max-width: 1000px;
             margin: 0 auto;
-            background: #FFFFFF;
+            background: #FFFFFF !important;
             border-radius: 16px;
             padding: 24px;
+            color: #222222 !important;
         }
 
         .dp-layout {
@@ -45,48 +45,48 @@
             border-radius: 12px;
             font-size: 24px;
             font-weight: 600;
-            color: #8B1A10;
+            color: #8B1A10 !important;
             text-decoration: none;
             line-height: 1;
         }
 
         .dp-back:hover {
             background: #FCE3B8;
-            color: #8B1A10;
+            color: #8B1A10 !important;
         }
 
         .dp-order-label {
             font-size: 13px;
             font-weight: 700;
-            color: #E8751A;
+            color: #E8751A !important;
         }
 
         .dp-order-id {
             font-size: 17px;
             font-weight: 700;
-            color: #222222;
+            color: #222222 !important;
         }
 
         .dp-brand {
             font-size: 14px;
             font-weight: 700;
-            color: #222222;
+            color: #222222 !important;
             margin-top: 4px;
         }
 
         .dp-date {
             font-size: 13px;
-            color: #555555;
+            color: #555555 !important;
             margin-bottom: 14px;
         }
 
         .dp-card {
-            background: #FFFFFF;
+            background: #FFFFFF !important;
             border: 1.5px solid #FFD600;
             border-radius: 12px;
             padding: 18px;
             margin-bottom: 14px;
-            color: #222222;
+            color: #222222 !important;
         }
 
         .dp-step {
@@ -96,7 +96,7 @@
             position: relative;
             padding: 6px 0;
             font-size: 14px;
-            color: #222222;
+            color: #222222 !important;
         }
 
         .dp-step:not(:last-child)::after {
@@ -119,7 +119,7 @@
             border-radius: 50%;
             border: 2px solid #D9D9D0;
             background: #FFFFFF;
-            color: #FFFFFF;
+            color: #FFFFFF !important;
             font-size: 12px;
             display: flex;
             align-items: center;
@@ -133,24 +133,24 @@
         }
 
         .dp-step.off {
-            color: #A8A8A0;
+            color: #777777 !important;
         }
 
         .dp-total-label {
             font-size: 14px;
-            color: #555555;
+            color: #555555 !important;
         }
 
         .dp-total {
             font-size: 22px;
             font-weight: 600;
-            color: #222222;
+            color: #222222 !important;
         }
 
         .dp-paid {
             font-size: 15px;
             font-weight: 700;
-            color: #2E9E2E;
+            color: #2E9E2E !important;
         }
 
         .dp-paid-dot {
@@ -162,7 +162,7 @@
             align-items: center;
             justify-content: center;
             font-size: 12px;
-            color: #222222;
+            color: #222222 !important;
             margin-left: 6px;
             vertical-align: middle;
         }
@@ -175,32 +175,39 @@
             padding: 12px 0;
             border-bottom: 1px solid #EFEFE8;
             font-size: 14px;
+            color: #222222 !important;
         }
 
         .dp-row:last-child {
             border-bottom: none;
         }
 
+        .dp-row > div {
+            color: #222222 !important;
+            opacity: 1 !important;
+            filter: none !important;
+        }
+
         .dp-sub {
             font-size: 12px;
-            color: #777777;
+            color: #666666 !important;
         }
 
         .dp-muted {
             font-size: 14px;
-            color: #555555;
+            color: #555555 !important;
         }
 
         .dp-grand {
             font-size: 18px;
             font-weight: 700;
-            color: #E8751A;
+            color: #E8751A !important;
         }
 
         .dp-btn {
             width: 100%;
             background: #E8751A;
-            color: #FFFFFF;
+            color: #FFFFFF !important;
             border: none;
             border-radius: 12px;
             padding: 12px;
@@ -211,17 +218,34 @@
 
         .dp-btn:hover {
             background: #8B1A10;
-            color: #FFFFFF;
+            color: #FFFFFF !important;
         }
 
         .dp-batal {
             background: #FFF5F3;
             border: 1px solid rgba(210, 57, 43, 0.3);
-            color: #A32D1F;
+            color: #A32D1F !important;
             border-radius: 12px;
             padding: 12px 16px;
             margin-bottom: 14px;
             font-size: 14px;
+        }
+
+        /* PAKSA WARNA TEKS AGAR TETAP TERBACA */
+        .dp-wrap,
+        .dp-wrap div,
+        .dp-wrap span,
+        .dp-wrap p {
+            opacity: 1;
+            filter: none;
+        }
+
+        .dp-wrap .dp-card .fw-semibold {
+            color: #222222 !important;
+        }
+
+        .dp-wrap .alert {
+            opacity: 1 !important;
         }
     </style>
 @endpush
@@ -321,7 +345,6 @@
                 <div class="dp-card">
 
                     <div class="d-flex justify-content-between align-items-start mb-3">
-
                         <div>
                             <div class="dp-total-label">Grand Total</div>
 
@@ -336,7 +359,6 @@
                                 <span class="dp-paid-dot">✓</span>
                             </div>
                         @endif
-
                     </div>
 
                     <div class="dp-total-label mb-1">
@@ -410,23 +432,19 @@
                     @endforelse
 
                     <div class="dp-row">
-
                         <div class="dp-muted">Subtotal</div>
 
                         <div>
                             Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
                         </div>
-
                     </div>
 
                     <div class="dp-row">
-
                         <div class="dp-grand">Grand Total</div>
 
                         <div class="dp-grand">
                             Rp {{ number_format($pesanan->total_harga, 0, ',', '.') }}
                         </div>
-
                     </div>
 
                 </div>
@@ -492,8 +510,7 @@
     </div>
 @endsection
 
-
-{{-- MIDTRANS SNAP PRODUCTION --}}
+{{-- MIDTRANS SNAP --}}
 @if (
     session('snap_token') &&
     $pesanan->metode_pembayaran === 'Midtrans' &&
@@ -502,7 +519,6 @@
 
     @push('scripts')
 
-        {{-- MIDTRANS PRODUCTION --}}
         <script
             src="https://app.midtrans.com/snap/snap.js"
             data-client-key="{{ config('services.midtrans.client_key') }}">
@@ -545,3 +561,4 @@
     @endpush
 
 @endif
+
