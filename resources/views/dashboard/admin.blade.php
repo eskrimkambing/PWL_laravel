@@ -13,8 +13,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=Poppins:wght@500;600;700;800&display=swap"
         rel="stylesheet">
 
     <style>
@@ -29,7 +28,6 @@
             --moza-orange: #E8751A;
             --moza-red: #D2392B;
             --moza-maroon: #8B1A10;
-
             --moza-ink: #2B1B14;
 
             --bs-body-font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -68,23 +66,25 @@
 
         .sidebar {
             --bs-offcanvas-width: 220px;
-            --bs-offcanvas-bg: var(--moza-maroon);
-            --bs-offcanvas-color: #fff;
+            --bs-offcanvas-bg: #FAF7F4;
+            --bs-offcanvas-color: #8B1A10;
 
             width: 220px;
             flex-shrink: 0;
-            background: var(--moza-maroon);
+            background: #FAF7F4 !important;
             color: #8B1A10;
             border-right: none;
         }
 
         /* Tulisan logo dan admin panel */
+
         .sidebar .fw-bold,
         .sidebar small {
             color: #8B1A10 !important;
         }
 
         /* Tulisan menu sidebar */
+
         .sidebar .nav-link {
             display: flex;
             align-items: center;
@@ -94,20 +94,23 @@
             border-radius: 10px;
             color: #8B1A10 !important;
             font-size: var(--fs-sm);
+            font-weight: 500;
             transition: all .2s ease;
         }
 
         /* Hover menu */
+
         .sidebar .nav-link:hover {
-            background: rgba(255, 255, 255, 0.12);
+            background: #F9ECE8;
             color: #8B1A10 !important;
         }
 
         /* Menu aktif */
+
         .sidebar .nav-link.active {
-            background: var(--moza-orange);
+            background: #E8751A;
             color: #FFFFFF !important;
-            font-weight: 600;
+            font-weight: 700;
             box-shadow: 0 4px 12px rgba(232, 117, 26, 0.3);
         }
 
@@ -116,7 +119,7 @@
         .sidebar-logout {
             margin-top: auto;
             padding-top: 1rem;
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            border-top: 1px solid rgba(139, 26, 16, 0.12);
         }
 
         .sidebar .btn-outline-danger {
@@ -130,7 +133,7 @@
         }
 
         .sidebar .btn-close {
-            filter: invert(1) grayscale(100%) brightness(200%);
+            filter: none;
         }
 
         /* ===== TOMBOL ===== */
@@ -327,7 +330,7 @@
                 z-index: 1030;
             }
 
-            .sidebar+.flex-grow-1 {
+            .sidebar + .flex-grow-1 {
                 margin-left: 220px;
                 min-width: 0;
             }
@@ -345,11 +348,10 @@
         }
 
         .sidebar::-webkit-scrollbar-track {
-            background: #6E1209;
+            background: #FAF7F4;
         }
 
-
-        /* ===== MODE KOMPAK (tampilan lebih kecil & rapi) ===== */
+        /* ===== MODE KOMPAK ===== */
 
         body {
             font-size: var(--fs-sm);
@@ -401,7 +403,7 @@
             padding: .6rem 1rem;
         }
 
-        .table> :not(caption)>*>* {
+        .table > :not(caption) > * > * {
             padding: .5rem .65rem;
         }
 
@@ -452,6 +454,7 @@
         }
 
         /* Rapatkan jarak antar elemen */
+
         main .mb-5 {
             margin-bottom: 1.75rem !important;
         }
@@ -482,6 +485,7 @@
         }
 
         /* ===== TIPOGRAFI ===== */
+
         h1,
         h2,
         h3,
@@ -507,7 +511,7 @@
             font-variant-numeric: lining-nums tabular-nums;
         }
 
-        /* ===== TOMBOL AKSI (SERAGAM DI SEMUA HALAMAN KELOLA) ===== */
+        /* ===== TOMBOL AKSI ===== */
 
         .aksi-group {
             display: inline-flex;
@@ -539,7 +543,6 @@
             font-size: 15px;
         }
 
-        /* Utama (oranye): Stok, Detail */
         .btn-aksi-stok,
         .btn-aksi-detail {
             background: var(--moza-orange);
@@ -552,7 +555,6 @@
             color: #fff;
         }
 
-        /* Edit (krem, ikon merah) */
         .btn-aksi-edit {
             background: #F9ECE8;
             color: var(--moza-maroon);
@@ -567,7 +569,6 @@
             color: var(--moza-red);
         }
 
-        /* Hapus (merah) */
         .btn-aksi-hapus {
             background: #E5575A;
             color: #fff;
@@ -601,7 +602,8 @@
 
         {{-- SIDEBAR --}}
 
-        <aside class="sidebar offcanvas-lg offcanvas-start p-2 d-flex flex-column" tabindex="-1" id="sidebarMenu">
+        <aside class="sidebar offcanvas-lg offcanvas-start p-2 d-flex flex-column"
+            tabindex="-1" id="sidebarMenu">
 
             <div class="d-flex align-items-center justify-content-between px-2 pb-3">
 
@@ -623,8 +625,10 @@
 
                 </div>
 
-                <button type="button" class="btn-close d-lg-none" data-bs-dismiss="offcanvas"
-                    data-bs-target="#sidebarMenu"></button>
+                <button type="button" class="btn-close d-lg-none"
+                    data-bs-dismiss="offcanvas"
+                    data-bs-target="#sidebarMenu"
+                    aria-label="Tutup menu"></button>
 
             </div>
 
@@ -706,8 +710,12 @@
 
             <header class="topbar d-flex align-items-center gap-3 px-3 px-lg-4 py-2">
 
-                <button class="btn btn-outline-secondary d-lg-none" type="button" data-bs-toggle="offcanvas"
-                    data-bs-target="#sidebarMenu">
+                <button class="btn btn-outline-secondary d-lg-none"
+                    type="button"
+                    data-bs-toggle="offcanvas"
+                    data-bs-target="#sidebarMenu"
+                    aria-controls="sidebarMenu"
+                    aria-label="Buka menu">
                     ☰
                 </button>
 
@@ -766,3 +774,4 @@
 </body>
 
 </html>
+
