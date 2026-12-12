@@ -118,8 +118,8 @@ Route::middleware('role:admin')->group(function () {
 
     // PEMBAYARAN ADMIN
 
-    Route::resource('pembayaran', PembayaranController::class);
-
+    Route::resource('pembayaran', PembayaranController::class)
+        ->except(['create', 'store']);
 
     // KELOLA PESANAN ADMIN
 

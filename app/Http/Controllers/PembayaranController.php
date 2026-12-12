@@ -46,41 +46,6 @@ class PembayaranController extends Controller
         ));
     }
 
-    // Menampilkan form tambah pembayaran
-    public function create()
-    {
-        $pesanans = Pesanan::with('pembeli')
-            ->whereNull('metode_pembayaran')
-            ->latest('id_pesanan')
-            ->get();
-
-        return view('pembayaran.create', compact('pesanans'));
-    }
-
-    // Menyimpan pembayaran baru
-    public function store(Request $request)
-    {
-        $request->validate([
-            'pesanan_id' => 'required|exists:pesanans,id_pesanan',
-            'metode_pembayaran' => 'required|in:Cash,Midtrans',
-            'status_pembayaran' => 'required|in:Belum Dibayar,Menunggu Pembayaran,Dibayar,Gagal',
-        ]);
-
-        $pesanan = Pesanan::findOrFail($request->pesanan_id);
-
-        $pesanan->update([
-            'metode_pembayaran' => $request->metode_pembayaran,
-            'status_pembayaran' => $request->status_pembayaran,
-            'dibayar_pada' => $request->status_pembayaran === 'Dibayar'
-                ? now()
-                : null,
-        ]);
-
-        return redirect()
-            ->route('pembayaran.index')
-            ->with('success', 'Data pembayaran berhasil ditambahkan.');
-    }
-
     // Menampilkan detail pembayaran
     public function show($id)
     {

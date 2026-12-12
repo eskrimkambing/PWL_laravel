@@ -125,23 +125,11 @@
 @section('content')
 
     {{-- JUDUL HALAMAN --}}
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <h2 class="fw-bold mb-1">Kelola Transaksi</h2>
-            <p class="text-secondary mb-0">
-                Daftar transaksi pembayaran pesanan Pizza Mozza
-            </p>
-        </div>
-
-        <div class="d-flex gap-2">
-            <a href="{{ route('dashboard.admin') }}" class="btn btn-outline-secondary">
-                Kembali
-            </a>
-
-            <a href="{{ route('pembayaran.create') }}" class="btn btn-moza">
-                + Tambah Transaksi
-            </a>
-        </div>
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Kelola Transaksi</h2>
+        <p class="text-secondary mb-0">
+            Daftar transaksi pembayaran pesanan Pizza Mozza
+        </p>
     </div>
 
     {{-- PESAN BERHASIL --}}
