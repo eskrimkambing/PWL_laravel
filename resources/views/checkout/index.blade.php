@@ -702,9 +702,9 @@
                                         {{ old('metode_pembayaran') == 'Midtrans' ? 'checked' : '' }} required>
 
                                     <label class="form-check-label w-100" for="midtrans">
-                                        <strong>Midtrans</strong>
+                                        <strong>QRIS</strong>
                                         <div class="text-secondary small">
-                                            Bayar online melalui halaman pembayaran Midtrans.
+                                            Bayar online menggunakan QRIS.
                                         </div>
                                     </label>
                                 </div>

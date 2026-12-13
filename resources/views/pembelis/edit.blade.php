@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Data Pembeli - Pizza Mozza</title>
+    <title>Edit Pembeli - Pizza Mozza</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,101 +19,93 @@
 
     <div class="container py-4">
 
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h3 class="mb-1">Data Pembeli</h3>
-                <p class="text-muted mb-0">
-                    Daftar pembeli Pizza Mozza
-                </p>
-            </div>
-
-            <a href="{{ route('pembelis.create') }}" class="btn btn-dark">
-                + Tambah Pembeli
-            </a>
+        <div class="mb-4">
+            <h3>Edit Pembeli</h3>
+            <p class="text-muted mb-0">
+                Perbarui data pembeli
+            </p>
         </div>
-
-        @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
-        @endif
-
-        @if (session('error'))
-            <div class="alert alert-danger">
-                {{ session('error') }}
-            </div>
-        @endif
 
         <div class="card shadow-sm">
             <div class="card-body">
 
-                <div class="table-responsive">
-                    <table class="table table-bordered table-hover align-middle">
+                <form action="{{ route('pembelis.update', $pembeli->id_pembeli) }}" method="POST">
+                    @csrf
+                    @method('PUT')
 
-                        <thead class="table-dark">
-                            <tr>
-                                <th>No</th>
-                                <th>Nama</th>
-                                <th>Email</th>
-                                <th>No. Telepon</th>
-                                <th>Alamat</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
+                    <div class="mb-3">
+                        <label for="nama" class="form-label">Nama</label>
+                        <input type="text" name="nama" id="nama" class="form-control"
+                            value="{{ old('nama', $pembeli->nama) }}" required>
 
-                        <tbody>
+                        @error('nama')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-                            @forelse ($pembelis as $pembeli)
-                                <tr>
-                                    <td>{{ $loop->iteration }}</td>
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" name="email" id="email" class="form-control"
+                            value="{{ old('email', $pembeli->email) }}" required>
 
-                                    <td>{{ $pembeli->nama }}</td>
+                        @error('email')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-                                    <td>{{ $pembeli->email }}</td>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password Baru</label>
+                        <input type="password" name="password" id="password" class="form-control"
+                            autocomplete="new-password">
+                        <div class="form-text">
+                            Kosongkan jika tidak ingin mengganti password. Minimal 6 karakter.
+                        </div>
 
-                                    <td>{{ $pembeli->no_telp ?? '-' }}</td>
+                        @error('password')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-                                    <td>{{ $pembeli->alamat ?? '-' }}</td>
+                    <div class="mb-3">
+                        <label for="no_telp" class="form-label">No. Telepon</label>
+                        <input type="text" name="no_telp" id="no_telp" class="form-control"
+                            value="{{ old('no_telp', $pembeli->no_telp) }}">
 
-                                    <td>
-                                        <a href="{{ route('pembelis.show', $pembeli->id_pembeli) }}"
-                                            class="btn btn-sm btn-secondary">
-                                            Detail
-                                        </a>
+                        @error('no_telp')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-                                        <a href="{{ route('pembelis.edit', $pembeli->id_pembeli) }}"
-                                            class="btn btn-sm btn-warning">
-                                            Edit
-                                        </a>
+                    <div class="mb-3">
+                        <label for="alamat" class="form-label">Alamat</label>
+                        <textarea name="alamat" id="alamat" class="form-control" rows="3">{{ old('alamat', $pembeli->alamat) }}</textarea>
 
-                                        <form action="{{ route('pembelis.destroy', $pembeli->id_pembeli) }}"
-                                            method="POST" class="d-inline"
-                                            onsubmit="return confirm('Yakin ingin menghapus data ini?')">
+                        @error('alamat')
+                            <div class="text-danger small mt-1">
+                                {{ $message }}
+                            </div>
+                        @enderror
+                    </div>
 
-                                            @csrf
-                                            @method('DELETE')
+                    <div class="mt-4">
+                        <a href="{{ route('pembelis.index') }}" class="btn btn-secondary">
+                            Kembali
+                        </a>
 
-                                            <button type="submit" class="btn btn-sm btn-danger">
-                                                Hapus
-                                            </button>
+                        <button type="submit" class="btn btn-dark">
+                            Simpan Perubahan
+                        </button>
+                    </div>
 
-                                        </form>
-                                    </td>
-                                </tr>
-
-                            @empty
-
-                                <tr>
-                                    <td colspan="6" class="text-center">
-                                        Belum ada data pembeli.
-                                    </td>
-                                </tr>
-                            @endforelse
-
-                        </tbody>
-
-                    </table>
-                </div>
+                </form>
 
             </div>
         </div>
