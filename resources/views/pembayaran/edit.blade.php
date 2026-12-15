@@ -36,7 +36,7 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-1">Edit Pembayaran</h2>
+            <h2 class="fw-bold mb-1">Edit Transaksi</h2>
             <p class="text-secondary mb-0">Ubah data pembayaran pesanan Pizza Mozza</p>
         </div>
 
