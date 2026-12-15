@@ -383,15 +383,15 @@ class CheckoutController extends Controller
         |--------------------------------------------------------------------------
         */
 
-        try {
-            // Mengambil Server Key dari config/services.php.
+        try { 
+            // Konfigurasi Midtrans Sandbox.
             \Midtrans\Config::$serverKey =
                 config('services.midtrans.server_key');
 
-            // Mode mengikuti pengaturan .env.
-            \Midtrans\Config::$isProduction =
-                (bool) config('services.midtrans.is_production', false);
-
+            \Midtrans\Config::$isProduction = filter_var(
+                config('services.midtrans.is_production', false),
+                FILTER_VALIDATE_BOOLEAN
+            );
             \Midtrans\Config::$isSanitized = true;
             \Midtrans\Config::$is3ds = true;
 
