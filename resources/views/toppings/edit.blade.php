@@ -46,7 +46,7 @@
 
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('toppings.index') }}" class="btn btn-secondary">Batal</a>
-                        <button type="submit" class="btn btn-warning text-dark fw-semibold">
+                        <button type="submit" class="btn btn-moza">
                             Simpan Perubahan
                         </button>
                     </div>

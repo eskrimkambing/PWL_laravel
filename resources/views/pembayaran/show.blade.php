@@ -73,7 +73,7 @@
 
         <div class="d-flex gap-2">
             <a href="{{ route('pembayaran.index') }}" class="btn btn-outline-secondary">Kembali</a>
-            <a href="{{ route('pembayaran.edit', $pembayaran->id_pesanan) }}" class="btn btn-warning">Edit</a>
+            <a href="{{ route('pembayaran.edit', $pembayaran->id_pesanan) }}" class="btn btn-moza">Edit</a>
         </div>
     </div>
 

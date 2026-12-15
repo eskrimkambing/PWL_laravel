@@ -153,7 +153,7 @@
                                 Batal
                             </a>
 
-                            <button type="submit" class="btn btn-warning text-white">
+                            <button type="submit" class="btn btn-moza">
                                 Simpan Perubahan
                             </button>
 

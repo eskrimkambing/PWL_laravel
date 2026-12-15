@@ -67,12 +67,15 @@
     .saaty-box {
         border: 1px solid #eadfd9;
         border-radius: 12px;
-        overflow: hidden;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
         max-width: 720px;
         background: #fff;
     }
     .saaty-table {
         width: 100%;
+        min-width: 600px; /* supaya di HP tabel tidak mengecil, tapi bisa digeser */
         margin: 0;
         border-collapse: collapse;
         text-align: center;
@@ -213,9 +216,8 @@
             </div>
 
             <div class="rumus-singkat mb-3">
-                Ubah nilai perbandingan langsung pada tabel berikut, kemudian klik
-                Simpan Perubahan. Nilai kebalikan dihitung otomatis agar matriks
-                tetap mengikuti aturan AHP.
+                Ubah nilai perbandingan pada tabel, lalu klik Simpan.
+                Nilai kebalikan terisi otomatis.
             </div>
 
             <form action="{{ route('admin.analisis.simpan-saaty') }}" method="POST">
@@ -297,8 +299,8 @@
 
                 <div class="small text-secondary mb-3">
                     Skala Saaty: 1 = sama penting, 3 = sedikit lebih penting, 5 = lebih penting,
-                    7 = sangat penting, 9 = mutlak lebih penting. Ketik angka 1-9, atau pecahan seperti 1/3 dan 1/5
-                    jika kriteria baris lebih tidak penting dari kolom. Kolom kebalikan terisi otomatis.
+                    7 = sangat penting, 9 = mutlak lebih penting. Pakai pecahan (mis. 1/3)
+                    jika kriteria baris kurang penting dari kolom.
                 </div>
 
                 <button type="submit" class="btn btn-danger">
